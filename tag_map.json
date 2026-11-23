@@ -1708,6 +1708,16 @@
       "tool": [
         "outlook"
       ]
+    },
+    "A067": {
+      "task": [
+        "planning",
+        "analysis"
+      ],
+      "tool": [
+        "outlook",
+        "teams"
+      ]
     }
   },
   "needs_review": []
