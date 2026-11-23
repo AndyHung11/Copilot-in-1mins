@@ -1718,6 +1718,15 @@
         "outlook",
         "teams"
       ]
+    },
+    "P113": {
+      "task": [
+        "analysis",
+        "writing"
+      ],
+      "tool": [
+        "powerpoint"
+      ]
     }
   },
   "needs_review": []
