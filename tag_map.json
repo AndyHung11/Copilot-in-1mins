@@ -1677,6 +1677,37 @@
       "tool": [
         "general"
       ]
+    },
+    "A068": {
+      "task": [
+        "analysis",
+        "writing",
+        "automation"
+      ],
+      "tool": [
+        "word"
+      ]
+    },
+    "A069": {
+      "task": [
+        "analysis",
+        "strategy",
+        "automation"
+      ],
+      "tool": [
+        "outlook",
+        "teams",
+        "word"
+      ]
+    },
+    "P114": {
+      "task": [
+        "analysis",
+        "strategy"
+      ],
+      "tool": [
+        "outlook"
+      ]
     }
   },
   "needs_review": []
