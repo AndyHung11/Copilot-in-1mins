@@ -345,7 +345,40 @@ html[data-lang="zh-Hans"] body {
 .sidebar-website.is-pending { color: var(--cp-text-soft); cursor: default; }
 main { min-width: 0; padding: 56px 0 72px; }
 main .shell { width: 100%; }
-.intro { max-width: 720px; margin-bottom: 36px; }
+.intro {
+  max-width: none; margin-bottom: 36px; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.62fr);
+  column-gap: clamp(24px, 4vw, 56px); align-items: center;
+}
+.intro > .eyebrow,.intro > h1,.intro > #introText { grid-column: 1; }
+.event-promo {
+  grid-column: 2; grid-row: 1 / 4; min-height: 214px; display: flex; flex-direction: column;
+  position: relative; overflow: hidden; align-items: flex-start; justify-content: center; padding: 25px 24px;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 18px;
+  background: linear-gradient(135deg, #0b5b3e, #123a2d); color: #fff8ed;
+  box-shadow: 0 14px 32px rgba(13, 61, 43, .2); text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.event-promo[hidden] { display: none; }
+.event-promo:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(13, 61, 43, .28); }
+.event-promo:focus-visible { outline: 3px solid var(--cp-link); outline-offset: 4px; }
+.event-promo-kicker,.event-promo-title,.event-promo-copy,.event-promo-cta { position: relative; z-index: 1; max-width: 76%; }
+.event-promo-kicker { color: #f5d477; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.event-promo-title { margin-top: 10px; font-size: clamp(19px, 1.8vw, 25px); font-weight: 800; line-height: 1.25; }
+.event-promo-copy { margin-top: 7px; color: #e2eee7; font-size: 12px; line-height: 1.5; }
+.event-promo-cta {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 9px 13px;
+  border-radius: 9px; background: #d9343d; color: #fff; font-size: 12px; font-weight: 800;
+}
+.event-promo-cta svg { width: 15px; height: 15px; }
+.event-promo-art {
+  position: absolute; z-index: 0; right: 4px; bottom: -3px; width: 142px; height: 190px;
+  overflow: visible; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.2));
+}
+.event-promo-spark { transform-box: fill-box; transform-origin: center; animation: promo-sparkle 2.8s ease-in-out infinite; }
+.event-promo-spark:nth-of-type(2) { animation-delay: .9s; }
+@keyframes promo-sparkle { 50% { opacity: .35; transform: scale(.78); } }
+@media (prefers-reduced-motion: reduce) { .event-promo-spark { animation: none; } }
 .eyebrow {
   margin: 0 0 10px; color: var(--cp-accent); font-size: 12px; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0;
@@ -524,7 +557,11 @@ footer { padding: 24px 0 36px; border-top: 1px solid var(--cp-border); color: va
   }
   .hub-layout:not(.nav-collapsed) .sidebar { transform: translateX(0); }
   main { padding: 36px 0 52px; }
-  .intro { margin-bottom: 26px; }
+  .intro { margin-bottom: 26px; display: grid; grid-template-columns: 1fr; gap: 0; }
+  .intro > .eyebrow,.intro > h1,.intro > #introText,.event-promo { grid-column: 1; }
+  .event-promo { grid-row: auto; min-height: 220px; margin-top: 24px; padding: 20px; }
+  .event-promo-kicker,.event-promo-title,.event-promo-copy,.event-promo-cta { max-width: 72%; }
+  .event-promo-art { right: 0; width: 132px; height: 180px; }
   h1 { font-size: 34px; }
   .intro p { font-size: 14px; }
   .topic-list { gap: 36px; }
@@ -615,6 +652,27 @@ footer { padding: 24px 0 36px; border-top: 1px solid var(--cp-border); color: va
       <p class="eyebrow">Copilot Learning Hub</p>
       <h1 id="pageTitle"></h1>
       <p id="introText"></p>
+      <a class="event-promo" id="christmasPromo" href="Agent_Christmas_Advent_Calendar.html" target="_blank" rel="noopener">
+        <svg class="event-promo-art" viewBox="0 0 150 200" aria-hidden="true">
+          <path d="M92 13 96 24 108 25 99 32 102 44 92 37 82 44 85 32 76 25 88 24Z" fill="#f5d477"/>
+          <path d="M92 41 59 83H76L48 119H68L35 158H123L91 119H111L84 83H103Z" fill="#167247"/>
+          <path d="M92 48 67 81M92 72 56 116M92 104 43 154" fill="none" stroke="#57b783" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          <path d="M76 80q16 12 32 0M63 115q29 18 58 0M49 151q42 20 82 0" fill="none" stroke="#f5d477" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 6"/>
+          <circle cx="76" cy="72" r="4" fill="#e43d46"/><circle cx="101" cy="98" r="4.5" fill="#efc95d"/>
+          <circle cx="67" cy="111" r="4" fill="#e43d46"/><circle cx="106" cy="129" r="4" fill="#f1eee1"/>
+          <path d="M81 157h22v24H81z" fill="#d9343d"/><path d="M89 157h6v24h-6zM81 165h22v5H81z" fill="#f5d477"/>
+          <path d="M91.5 157c-15-2-13-14-6-12 4 1 6 8 6 12Zm0 0c15-2 13-14 6-12-4 1-6 8-6 12Z" fill="none" stroke="#f5d477" stroke-width="3" stroke-linecap="round"/>
+          <path d="M111 169h24v22h-24z" fill="#f5d477"/><path d="M120 169h6v22h-6zM111 176h24v5h-24z" fill="#e43d46"/>
+          <path d="M123 169c-13-2-10-12-5-10 3 1 5 6 5 10Zm0 0c13-2 10-12 5-10-3 1-5 6-5 10Z" fill="none" stroke="#e43d46" stroke-width="2.5" stroke-linecap="round"/>
+          <path class="event-promo-spark" d="M36 58v10m-5-5h10M126 54v8m-4-4h8" stroke="#fff1b8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="event-promo-kicker" id="promoKicker"></span>
+        <span class="event-promo-title" id="promoTitle"></span>
+        <span class="event-promo-copy" id="promoCopy"></span>
+        <span class="event-promo-cta"><span id="promoCta"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg>
+        </span>
+      </a>
     </section>
     <div class="topic-list" id="topicList"></div>
     </div>
@@ -628,6 +686,10 @@ const UI = {
   "zh-Hant": {
     documentTitle: "Power of Copilot",
     brandSub: "探索、練習，然後把 Copilot 帶進日常工作",
+    promoKicker: "LIMITED-TIME SPECIAL",
+    promoTitle: "Copilot Agent 聖誕闖關",
+    promoCopy: "24 天、24 個挑戰，邊玩邊認識 Copilot Agents，把新點子帶進日常工作。",
+    promoCta: "立即參加聖誕活動",
     sidebarLabel: "主題導覽",
     sidebarTitle: "主題與網站",
     pageTitle: "今天想從哪裡開始？",
@@ -664,6 +726,10 @@ const UI = {
   "zh-Hans": {
     documentTitle: "Power of Copilot",
     brandSub: "边学边练，把 Copilot 用进每天的工作里",
+    promoKicker: "限時特別活動",
+    promoTitle: "Copilot Agent 圣诞挑战",
+    promoCopy: "24 天、24 个挑战，边玩边认识 Copilot Agents，把新点子带进日常工作。",
+    promoCta: "立即参加圣诞活动",
     sidebarLabel: "主题导航",
     sidebarTitle: "主题与站点",
     pageTitle: "今天先从哪儿入手？",
@@ -700,6 +766,10 @@ const UI = {
   en: {
     documentTitle: "Power of Copilot",
     brandSub: "Explore, practice, and bring Copilot into your daily work",
+    promoKicker: "LIMITED-TIME SPECIAL",
+    promoTitle: "Copilot Agent Christmas Challenge",
+    promoCopy: "24 days, 24 challenges. Explore Copilot Agents through playful, practical activities for your everyday work.",
+    promoCta: "Join the Christmas challenge",
     sidebarLabel: "Topic navigation",
     sidebarTitle: "Topics & sites",
     pageTitle: "Where would you like to start?",
@@ -1062,6 +1132,10 @@ function renderChrome() {
   document.getElementById("sidebarTitle").textContent = t().sidebarTitle;
   document.getElementById("pageTitle").textContent = t().pageTitle;
   document.getElementById("introText").textContent = t().intro;
+  document.getElementById("promoKicker").textContent = t().promoKicker;
+  document.getElementById("promoTitle").textContent = t().promoTitle;
+  document.getElementById("promoCopy").textContent = t().promoCopy;
+  document.getElementById("promoCta").textContent = t().promoCta;
   document.getElementById("footerText").textContent = t().footer;
   topicList.setAttribute("aria-label", t().topicListLabel);
   const websiteCount = TOPICS.reduce((total, topic) =>
@@ -1336,6 +1410,21 @@ topicList.addEventListener("keydown", event => {
 });
 
 window.addEventListener("resize", placeAgentMenu);
+
+const christmasPromo = document.getElementById("christmasPromo");
+const PROMO_START = "2026-11-27";
+const PROMO_END = "2027-01-20";
+function updateChristmasPromo() {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  christmasPromo.hidden = date < PROMO_START || date > PROMO_END;
+}
+updateChristmasPromo();
+window.setInterval(updateChristmasPromo, 60_000);
 
 langSwitch.addEventListener("click", event => {
   const btn = event.target.closest("button[data-lang]");
