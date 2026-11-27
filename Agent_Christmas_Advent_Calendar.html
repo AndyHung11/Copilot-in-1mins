@@ -236,7 +236,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-
 <div id="snow"></div>
 <div class="wrap">
   <div class="top-controls" aria-label="Display settings">
-    <button class="language-toggle" id="languageToggle" type="button" aria-label="切換語言">中</button>
+    <button class="language-toggle" id="languageToggle" type="button" aria-label="切換為 English">EN</button>
     <div class="theme-controls" role="group" aria-label="主題顏色">
       <button class="theme-toggle" type="button" data-theme-choice="microsoft" aria-label="Microsoft 主題" title="Microsoft 主題" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M13 1h10v10H13z"/><path fill="#00a4ef" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/></svg>
@@ -359,7 +359,7 @@ function text(key,args){
 function setLanguage(lang){
   LANG=lang==="en"?"en":"zh";
   document.documentElement.lang=LANG==="en"?"en":"zh-Hant";
-  $("languageToggle").textContent=LANG==="en"?"EN":"中";
+  $("languageToggle").textContent=LANG==="en"?"中":"EN";
   $("languageToggle").setAttribute("aria-label",LANG==="en"?"Switch to Traditional Chinese":"切換為 English");
   $("languageToggle").title=LANG==="en"?"Switch to Traditional Chinese":"切換為 English";
   $("offlineDownload").textContent=LANG==="en"?"Download offline":"下載離線版";
