@@ -35,8 +35,10 @@ header{text-align:center;padding:44px 0 10px}
 .language-toggle{width:34px;min-width:34px;padding:0}
 .theme-controls{display:flex;flex-flow:row nowrap;align-items:center;gap:4px;white-space:nowrap}
 .theme-toggle{width:34px;padding:0;font-size:16px}
+.offline-download{height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:#1b568b;color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.offline-download:hover{filter:brightness(1.08)}
 .language-toggle:hover,.theme-toggle:hover,.theme-toggle.active{background:var(--gold);border-color:var(--gold);color:#3b2a00}
-.language-toggle:focus-visible,.theme-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.language-toggle:focus-visible,.theme-toggle:focus-visible,.offline-download:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .theme-toggle svg{width:20px;height:20px;display:block}
 .eyebrow{display:inline-block;letter-spacing:.2em;font-size:13px;font-weight:700;color:var(--gold);border:1px solid rgba(245,196,81,.5);border-radius:99px;padding:5px 14px}
 h1{font-size:clamp(26px,4.6vw,46px);margin:14px 0 4px;line-height:1.2}
@@ -242,6 +244,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-
       <button class="theme-toggle" type="button" data-theme-choice="christmas" aria-label="耶誕節主題" title="耶誕節主題" aria-pressed="false">🎄</button>
       <button class="theme-toggle" type="button" data-theme-choice="lunar" aria-label="台灣農曆新年主題" title="台灣農曆新年主題" aria-pressed="false">🧧</button>
     </div>
+    <button class="offline-download" id="offlineDownload" type="button">下載離線版</button>
   </div>
   <header>
     <span class="eyebrow" id="eyebrow">AGENT 聖誕闖關挑戰</span>
@@ -359,6 +362,8 @@ function setLanguage(lang){
   $("languageToggle").textContent=LANG==="en"?"EN":"中";
   $("languageToggle").setAttribute("aria-label",LANG==="en"?"Switch to Traditional Chinese":"切換為 English");
   $("languageToggle").title=LANG==="en"?"Switch to Traditional Chinese":"切換為 English";
+  $("offlineDownload").textContent=LANG==="en"?"Download offline":"下載離線版";
+  $("offlineDownload").setAttribute("aria-label",LANG==="en"?"Download the offline calendar":"下載離線版日曆");
   var themeNames=LANG==="en"?["Microsoft theme","Christmas theme","Taiwan Lunar New Year theme"]:["Microsoft 主題","耶誕節主題","台灣農曆新年主題"];
   Array.prototype.forEach.call(document.querySelectorAll(".theme-toggle"),function(button,i){
     button.setAttribute("aria-label",themeNames[i]);button.title=themeNames[i];
@@ -399,6 +404,14 @@ function setTheme(theme){
     button.setAttribute("aria-pressed",active?"true":"false");
   });
   S.theme=theme;save();
+}
+function downloadOffline(){
+  var blob=new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});
+  var url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="Copilot_Agents_Christmas_Advent_Calendar.html";
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  toast(LANG==="en"?"✅ Offline calendar downloaded":"✅ 已下載離線版日曆");
 }
 
 var AG={
@@ -1205,6 +1218,7 @@ $("preview").addEventListener("change",function(e){S.preview=e.target.checked;sa
 $("reset").addEventListener("click",function(){if(!confirm(LANG==="en"?"Reset all progress, ornaments, and badges?":"確定要清除所有進度、裝飾與徽章？"))return;var p=S.preview,l=S.language,t=S.theme;S=fresh();S.visits=[todayStr];S.preview=p;S.language=l;S.theme=t;save();renderCal();renderTree();toast(LANG==="en"?"Progress reset":"已重設進度");});
 
 $("languageToggle").addEventListener("click",function(){S.language=LANG==="en"?"zh":"en";setLanguage(S.language);});
+$("offlineDownload").addEventListener("click",downloadOffline);
 Array.prototype.forEach.call(document.querySelectorAll(".theme-toggle"),function(button){
   button.addEventListener("click",function(){setTheme(button.getAttribute("data-theme-choice"));});
 });
