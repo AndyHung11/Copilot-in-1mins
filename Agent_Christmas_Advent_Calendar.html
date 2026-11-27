@@ -9,18 +9,18 @@
 :root{
   --bg1:#09291f;--bg2:#105336;--bgGlow:#1b7549;--ink:#fff8ed;--muted:#d0e3d5;--gold:#f5d477;--red:#e43d46;--green:#238451;
   --card:#fffaf0;--cardink:#20352a;--line:#d8e6d9;--ok:#238451;--bad:#c7353d;--blue:#2b6cd4;
-  --p1:#e43d46;--p2:#238451;--p3:#32865a;--p4:#bd343c;--p5:#167247;
+  --p1:#e43d46;--p2:#238451;--p3:#32865a;--p4:#bd343c;--p5:#167247;--download-bg:#1b7549;
   font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Segoe UI",sans-serif;
 }
 body[data-visual-theme="lunar"]{
   --bg1:#36111a;--bg2:#761d26;--bgGlow:#a8332c;--ink:#fff8e9;--muted:#f0d7b6;--gold:#ffd36a;--red:#d83232;--green:#278255;
   --card:#fff8e9;--cardink:#42232a;--line:#e8c99a;--ok:#278255;--bad:#c7353d;--blue:#a43a2c;
-  --p1:#df4540;--p2:#d99b26;--p3:#a83232;--p4:#e6b849;--p5:#a43a2c;
+  --p1:#df4540;--p2:#d99b26;--p3:#a83232;--p4:#e6b849;--p5:#a43a2c;--download-bg:#a83232;
 }
 body[data-visual-theme="microsoft"]{
   --bg1:#0b1d33;--bg2:#123a5a;--bgGlow:#1c4f7a;--ink:#fdf8ef;--muted:#c9d6e3;--gold:#f5c451;--red:#d9343d;--green:#1f8a5b;
   --card:#fffdf7;--cardink:#1d2433;--line:#e7dcc6;--ok:#1f8a5b;--bad:#c7353d;--blue:#2b6cd4;
-  --p1:#e0464f;--p2:#2f9e6a;--p3:#3a7bd5;--p4:#c98a1b;--p5:#b23bd1;
+  --p1:#e0464f;--p2:#2f9e6a;--p3:#3a7bd5;--p4:#c98a1b;--p5:#b23bd1;--download-bg:#1b568b;
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at top,var(--bgGlow) 0%,var(--bg2) 35%,var(--bg1) 100%);overflow-x:hidden}
@@ -35,7 +35,7 @@ header{text-align:center;padding:44px 0 10px}
 .language-toggle{width:34px;min-width:34px;padding:0}
 .theme-controls{display:flex;flex-flow:row nowrap;align-items:center;gap:4px;white-space:nowrap}
 .theme-toggle{width:34px;padding:0;font-size:16px}
-.offline-download{height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:#1b568b;color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.offline-download{height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:var(--download-bg);color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
 .offline-download:hover{filter:brightness(1.08)}
 .language-toggle:hover,.theme-toggle:hover,.theme-toggle.active{background:var(--gold);border-color:var(--gold);color:#3b2a00}
 .language-toggle:focus-visible,.theme-toggle:focus-visible,.offline-download:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
