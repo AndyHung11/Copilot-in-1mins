@@ -328,7 +328,7 @@ var UI={
     statsTitle:"📈 My Challenge Stats",funnelNote:"Open calendar → Complete challenges → Try an Agent → Keep coming back → Build an Agent.<br>Your data is stored only in this browser.",
     preview:"Organizer preview (unlock all 24 challenges)",reset:"Reset progress",disclaimer:"Available Agents may vary by organization licensing and rollout.",
     language:"Language",theme:"Theme",themes:["🎄 Christmas","🧧 Taiwan Lunar New Year","🟦 Microsoft"],
-    phases:[["Meet Agents","What is an Agent?"],["Choose an Agent","Which one fits this task?"],["Use Agents well","Prompts and context"],["Build it","Put an Agent to work"],["🌟 Christmas Specials","Quiz・year in review・badge"]],
+    phases:[["Meet Agents","What is an Agent?"],["Choose an Agent","Which one fits this task?"],["Use Agents well","Prompts and context"],["Get hands-on","Put Agents to work"],["🌟 Christmas Specials","Quiz・year in review・badge"]],
     calendarSummary:"{open} available・{done} completed",remaining:"・{n} more to complete",
     todayFlag:"Today",special:"Special",lockedDay:"12/{d} opens",christmasDay:"Merry Christmas",
     countdownStart:"⏳ First challenge opens in {start} days・Christmas is in {xmas} days",
@@ -349,8 +349,8 @@ var DAY_TITLES_EN=[
   "How well does Copilot know you?","#Guess who I am","Is it an Agent?","Find your Agent","Prompt Rescue Squad",
   "Agent Matchmaking","Mystery Gift","Who am I?","Naughty or Nice Prompt","Agent Speed Dating",
   "Build one or use one?","Christmas Agent Bingo","Fix this Prompt","Agent Mythbusters","What's missing?",
-  "Choose your AI teammate","Mission: Agent in action","Agent Skills Workshop","The Secret Mission",
-  "Agent Team Challenge","Build your own Agent","What kind of Agent are you?","My Year in Review Wrapped",
+  "Choose your AI teammate","Agent Memory Match","Agent Skills Workshop","The Secret Mission",
+  "Agent Showdown","Build your own Agent","What kind of Agent are you?","My Year in Review Wrapped",
   "Your Agent Advent Journey"
 ];
 function text(key,args){
@@ -361,6 +361,9 @@ function text(key,args){
 function setLanguage(lang){
   LANG=lang==="en"?"en":"zh";
   document.documentElement.lang=LANG==="en"?"en":"zh-Hant";
+  document.title=LANG==="en"?"Copilot Agents Advent Calendar | Christmas Challenge":"Copilot Agents 聖誕倒數日曆｜Agent 聖誕闖關挑戰";
+  document.querySelector(".top-controls").setAttribute("aria-label",LANG==="en"?"Display settings":"顯示設定");
+  document.querySelector(".theme-controls").setAttribute("aria-label",LANG==="en"?"Theme":"主題顏色");
   $("languageToggle").textContent=LANG==="en"?"中":"EN";
   $("languageToggle").setAttribute("aria-label",LANG==="en"?"Switch to Traditional Chinese":"切換為 English");
   $("languageToggle").title=LANG==="en"?"Switch to Traditional Chinese":"切換為 English";
@@ -651,6 +654,134 @@ var DAYS=[
  learn:"從「Agent 是什麼？」到「原來 Agent 可以幫我做這些事！」——聖誕快樂，明年繼續讓 Agent 幫你工作 🎄"}
 ];
 
+var DAY_ONE_EN={
+  d:1,title:DAY_TITLES_EN[0],mode:"Warm-up · Generate an image",type:"desk",
+  prompt:"Based on the information you have about my work, imagine what my desk might look like and generate an image. If you don't have enough context, make a creative guess.",
+  reactions:[
+    ["😱 So accurate! How did it know?","That's a good match! Over the next 23 days, you'll meet more Agents that can help with your work."],
+    ["🙂 Somewhat accurate","It got some things right! Providing more relevant context can help improve the result—a theme we'll revisit in the prompt challenges ahead."],
+    ["😂 Not even close, but funny","That's okay—having fun is what matters! You can add, “My desk actually has…” and ask it to try again."]
+  ],
+  reward:{i:"❄️",n:"Welcome Snowflake"},
+  learn:"Copilot can use the context you provide and, depending on your settings and permissions, relevant work information. It can still make incorrect guesses. An Agent has a defined role and instructions and can help you complete tasks step by step.",
+  tryIt:{who:"Copilot",p:"Based on the information you have about my work, imagine what my desk might look like and generate an image. If you don't have enough context, make a creative guess."}
+};
+
+/* English content preserves the structure and answer keys of each original challenge. */
+var DAYS_EN=[DAY_ONE_EN];
+function englishDay(d,overrides){
+  function merge(original,translated){
+    if(Array.isArray(original)){
+      if(!Array.isArray(translated)||original.length!==translated.length)throw new Error("English challenge "+d+" has a mismatched array");
+      return original.map(function(v,i){return merge(v,translated[i]);});
+    }
+    if(original&&typeof original==="object"){
+      var result={};
+      Object.keys(original).forEach(function(k){result[k]=translated&&Object.prototype.hasOwnProperty.call(translated,k)?merge(original[k],translated[k]):original[k];});
+      return result;
+    }
+    return translated===undefined?original:translated;
+  }
+  DAYS_EN[d-1]=merge(DAYS[d-1],overrides);
+}
+englishDay(2,{mode:"Guess the Agent",questions:[{tags:["#Research","#DeepDive","#MultipleSources"],q:"Which Agent do these three tags describe?",opts:[
+  {fb:"That's right! You unlocked the Research Reindeer 🦌"},
+  {fb:"Analyst works with data; another Agent specializes in in-depth research across multiple sources."},
+  {fb:"Facilitator helps with meetings, rather than in-depth research."}
+]}],reward:{n:"Research Reindeer"},learn:"Researcher gathers and synthesizes information from multiple sources to produce in-depth research.",tryIt:{intro:"Use Researcher to explore a topic you've genuinely been curious about at work.",p:"Research the major trends in [your topic] over the past year. Combine relevant internal documents and public sources, identify three key insights and their implications for our team, and cite your sources."}});
+englishDay(3,{mode:"True or false",questions:[
+  {q:"All Copilot features are Agents.",fb:"False. Rewriting text in Word is a Copilot feature; an Agent is designed for specific tasks, with its own role, instructions and knowledge sources."},
+  {q:"An Agent can have its own instructions and knowledge sources.",fb:"True! That's what helps an Agent specialize. You'll design one in challenge 21."},
+  {q:"An Agent can only chat; it can't handle tasks with multiple steps.",fb:"False. For example, Researcher can plan steps, search multiple sources and synthesize a report."}
+],reward:{n:"Truth Bell"},learn:"An Agent combines a role, instructions, knowledge sources and the ability to complete tasks.",tryIt:{p:"In three sentences, explain how Copilot differs from a Copilot Agent. Give one example of how I could use each in [your department]."}});
+englishDay(4,{mode:"Choose for the situation",questions:[
+  {q:"Your manager needs a briefing on the Southeast Asian e-commerce market tomorrow. Who would you ask?",opts:[{fb:"Exactly! Research Reindeer can synthesize multiple sources for an in-depth report."},{fb:"This calls for in-depth research across multiple sources. Researcher is the best fit."},{fb:"This calls for in-depth research across multiple sources. Researcher is the best fit."}]},
+  {q:"You have three months of sales data in Excel and want to understand a decline. Who would you ask?",opts:[{fb:"This is a data analysis task. Analyst is the better fit."},{fb:"Correct! Turning data into insights is Analyst's specialty."},{fb:"This is a data analysis task. Analyst is the better fit."}]}
+],reward:{n:"Agent Compass"},learn:"Start with the type of task: use Researcher for research and Analyst for data analysis.",tryIt:{p:"Analyze the attached sales data. Identify the products and regions with the largest declines over the past three months, visualize the results, and suggest three possible explanations."}});
+englishDay(5,{mode:"Prompt challenge",questions:[{q:"🚨 Rescue mission: Which prompt gives an Agent the best chance of doing a good job?",opts:[
+  {t:"A: “Research the market for me.”",fb:"Too vague—which market, for whom, and in what format?"},
+  {t:"B: “Research electric vehicles in as much detail as possible.”",fb:"It has a topic, but no purpose, scope or output format. More detail isn't always more useful."},
+  {t:"C: “I'm a sales manager briefing leadership next week. Research growth, leading brands and consumer trends in Taiwan's EV market over the past two years. Combine public reports with internal data, and produce a one-page summary with sources.”",fb:"Rescue complete! This prompt gives a purpose, context, sources and output format."}
+]}],reward:{n:"Prompt Lifebuoy"},learn:"A useful prompt makes its purpose, context, sources and output format clear.",tryIt:{p:"Improve this prompt by adding a clear purpose, context, sources and output format: [paste a prompt you recently used]."}});
+englishDay(6,{mode:"Matching game",pairs:[
+  [undefined,"Synthesize multiple sources into an industry report"],[undefined,"Find trends in Excel data and visualize them"],[undefined,"Capture meeting agendas, notes and action items"],[undefined,"Break a project into tasks and track progress"],[undefined,"Give feedback on tone and structure"]
+],reward:{n:"Master Matchmaker"},learn:"Each Agent has its own strengths. Matching the task to the right Agent can improve the result.",tryIt:{intro:"Turn on Facilitator in your next Teams meeting, then ask it:",p:"Summarize the three key decisions, action items with owners and deadlines, and unresolved questions from this meeting."}});
+englishDay(7,{mode:"Mystery gift",pool:[
+  {p:"Research the new products and strategic moves of three major competitors in our industry over the past six months. Present a comparison table and cite sources."},
+  {p:"Analyze the attached data. Identify the three most noteworthy outliers or trends and explain the business significance of each in one sentence."},
+  {p:"Based on this meeting, list action items that have no owner and suggest appropriate owners."},
+  {p:"Break [project name] into a four-week plan with weekly tasks, owners and completion criteria."},
+  {p:"Check whether this email is clear and polite, then provide a revised version in no more than 100 words: [paste email]."},
+  {p:"Help me brainstorm ten ways to improve [team or process] efficiency, then identify the three easiest to put into practice."}
+],reward:{n:"Lucky Gift"},learn:"Save useful prompts and replace the bracketed details when you need them again."});
+englishDay(8,{mode:"Guess the Agent",questions:[
+  {speech:"“I love reasoning with numbers. Give me an Excel file and I'll work through the data, use code when needed, and turn it into insights and charts.”",q:"Who am I?",opts:[{fb:"Researcher specializes in multiple-source research; this Agent focuses on data."},{fb:"Correct! You unlocked the Analytics Elf 🧝"},{fb:"Writing Coach focuses on words, not numbers."}]},
+  {speech:"“You'll find me in Teams meetings. I help manage the agenda, capture notes and track action items so everyone knows what comes next.”",q:"And who am I?",opts:[{fb:"Correct! You unlocked the Meeting Snowman ⛄"},{fb:"Close! Planner tracks plans and tasks, but another Agent works inside the meeting."},{fb:"Idea Coach helps brainstorm, rather than taking meeting notes."}]}
+],reward:{n:"Analytics Elf"},learn:"Analyst helps reason with data; Facilitator helps keep meetings productive.",tryIt:{p:"Analyze the attached [customer call, sales or survey] data. Identify the top three trends, create charts and suggest two actions we can take immediately."}});
+englishDay(9,{mode:"Choose the better prompt",questions:[
+  {q:"🎅 Which prompt belongs on the nice list?",opts:[{t:"“Organize this.”",fb:"Naughty! What should be organized, and how?"},{t:"“Summarize these meeting notes under three headings: decisions, action items with owners and deadlines, and risks. Use bullets.”",fb:"Nice! A clear structure helps the Agent deliver what you need."}]},
+  {q:"🎅 Which prompt is nicer?",opts:[{t:"“Write a warm but professional email of no more than 150 words to a customer whose delivery is late. Explain the new December 20 delivery date and offer a 5% discount.”",fb:"Nice! It specifies tone, length, audience and key details."},{t:"“Write an email to the customer.”",fb:"Naughty! The Agent doesn't know what to say or what tone to use."}]},
+  {q:"🎅 One more!",opts:[{t:"“Analyze this.”",fb:"Naughty! Without a purpose, it's hard to produce a useful analysis."},{t:"“Analyze the attached Q3 customer support tickets. Identify the top three complaint categories and trends, and suggest two improvements.”",fb:"Nice! It includes data, a purpose and a clear output."}]}
+],reward:{n:"Nice List Candy"},learn:"A good prompt identifies the audience, purpose, constraints and desired format.",tryIt:{p:"Review this text for clarity and tone. Identify three improvements and provide a revised version: [paste text]."}});
+englishDay(10,{mode:"Timed challenge · 10 seconds per question",items:[
+  ["Prepare an in-depth competitor analysis for next week's board meeting",undefined],["Cross-analyze scores from 2,000 surveys",undefined],["Keep a weekly meeting on track and capture notes",undefined],["Break a new project into tasks and assign owners",undefined],["Make an announcement clearer and more persuasive",undefined]
+],reward:{n:"Perfect Match"},learn:"Quick guide: Researcher for research, Analyst for data, Facilitator for meetings, Planner for plans and tasks, and Writing Coach for words.",tryIt:{p:"Break [project name] into a four-week task list. Include an owner, deadline and completion criteria for each task."}});
+englishDay(11,{mode:"Scenario quiz",questions:[
+  {q:"You need a quick overview of a new industry within an hour.",opts:[{t:"🧰 Use an existing Agent",fb:"Yes! Researcher can help; there's no need to start from scratch."},{t:"🛠️ Build an Agent",fb:"For a one-off research task, the existing Researcher is faster."}]},
+  {q:"Every day you answer customer questions using company return policies, a consistent tone and internal FAQs.",opts:[{t:"🧰 Use an existing Agent",fb:"A recurring task requiring company-specific knowledge and instructions is a good candidate for a custom Agent."},{t:"🛠️ Build an Agent",fb:"Correct! Recurring work with dedicated knowledge and consistent instructions can justify a custom Agent."}]},
+  {q:"Summarize the action items from today's meeting.",opts:[{t:"🧰 Use an existing Agent",fb:"Exactly—Facilitator can help."},{t:"🛠️ Build an Agent",fb:"Facilitator already supports meeting summaries."}]}
+],reward:{n:"Clever Builder"},learn:"Consider building an Agent for recurring work that needs specific knowledge and consistent instructions. Otherwise, try an existing Agent first.",tryIt:{intro:"Get ready for challenge 21 by identifying work that might benefit from a custom Agent.",p:"Based on my recent email and Teams conversations, identify the three types of questions I handle most often each week. Explain which would be the best candidate for a dedicated Agent."}});
+englishDay(12,{mode:"Bingo · Make a line to win",cells:["Research a topic with Researcher","Ask Analyst to analyze a dataset","Turn on Facilitator in a meeting","Ask Prompt Coach to improve a prompt","Free space ⭐ I opened the calendar","Share an Agent's output with a colleague","Try an Agent's suggested prompt","Ask Writing Coach for feedback","Create a plan with Planner"],reward:{n:"Bingo Tree"},learn:"These squares are real actions to try this week. Come back and mark each one when you've done it!",tryIt:{intro:"Pick an unchecked square and give it a try. For example, research a topic with Researcher:",p:"Research [a topic I want to learn about this week]. Summarize five key points and cite your sources."}});
+englishDay(13,{mode:"Improve a prompt · Select all that apply",bad:"“Make me a report.”",q:"This prompt is vague. What information would make it more useful? Select all that apply.",opts:[
+  {t:"🎯 Purpose: What decision will the report support?"},{t:"👥 Audience: Is it for a manager or a customer?"},{t:"📚 Sources: Which files or websites should it use?"},{t:"📄 Format: How long should it be? Bullets or a table?"},{t:"💪 Add “Please do your absolute best”"},{t:"🔠 Add three exclamation marks to every sentence"}
+],after:"I'm a customer service team lead reporting on November's performance to decide whether we need more evening-shift staff. Using the attached call logs and satisfaction data, prepare a one-page report with an executive summary, a table of three key metrics, and recommended actions.",reward:{n:"Prompt Doctor"},learn:"Emotional appeals don't make an Agent more capable. A clear purpose, audience, sources and format do.",tryIt:{p:"Here's my original prompt: [paste it here]. What information is missing? Rewrite it as a more complete prompt."}});
+englishDay(14,{mode:"True or false",questions:[
+  {q:"Agents automatically know everything, so they don't need context.",fb:"Myth! An Agent accesses information according to your permissions, and clearer context can improve its results."},
+  {q:"A person should still review an Agent's output before making an important decision.",fb:"Correct! The Agent assists you; judgment and accountability remain yours."},
+  {q:"You must know how to code to build your own Agent.",fb:"Myth! You can describe its role, instructions and knowledge sources in natural language."},
+  {q:"Different Agents may produce very different results for the same task.",fb:"Correct! That's why choosing the right Agent matters."}
+],reward:{n:"Myth Buster"},learn:"Agents aren't magic: choose the right Agent, provide context and review the result.",tryIt:{p:"My biggest concern about AI Agents is [your concern]. Explain the risks objectively and suggest ways I can use them safely."}});
+englishDay(15,{mode:"Find the missing context · Select all that apply",bad:"“Use Researcher to produce a competitor report.”",q:"What context is missing from this task? Select all that apply.",opts:[
+  {t:"🏢 Which competitors to research"},{t:"📅 The time period, such as the past six months"},{t:"🔍 What to compare, such as pricing, features or strategy"},{t:"👀 Who will read the report and how it will be used"},{t:"🎨 The color of the Agent interface"},{t:"☕ How many coffees you had today"}
+],after:"Research the new products, pricing and partnership strategies of Company A, Company B and Company C in AI customer service over the past six months. Provide a comparison table and three implications for our team to discuss at next week's product meeting. Cite your sources.",reward:{n:"Clue Detective"},learn:"Check for the subjects, scope, comparison criteria, audience and purpose.",tryIt:{p:"Research the new products, pricing and strategies of [competitors 1, 2 and 3] in [field] over the past six months. Provide a comparison table, three implications for our team, and sources."}});
+englishDay(16,{mode:"Choose your team",questions:[
+  {q:"📌 Scenario: Next week you must explain to your manager why customer satisfaction fell this quarter.\nStep 1: Analyze satisfaction and call data to identify when and why it declined.",opts:[{fb:"Correct! Analyst is the data specialist."},{fb:"This step is data analysis, so Analyst is the best fit."},{fb:"This step is data analysis, so Analyst is the best fit."}]},
+  {q:"Step 2: Find industry best practices for improving customer satisfaction.",opts:[{fb:"This calls for research across multiple sources. Choose Researcher."},{fb:"Correct! Researcher can investigate external best practices."},{fb:"This calls for research across multiple sources. Choose Researcher."}]},
+  {q:"Step 3: Turn the findings into a clear, persuasive presentation script.",opts:[{fb:"Writing Coach can help refine the wording and tone."},{fb:"Writing Coach can help refine the wording and tone."},{fb:"Perfect! Writing Coach can polish the script."}]}
+],reward:{n:"Team Captain"},learn:"Break a large task into analysis, research and writing, and bring together an AI team.",tryIt:{intro:"Pick a task you're working on and break it into three steps for different Agents:",p:"Analyze the attached [data] and identify the three most important findings.\n\n(Step 2) @Researcher Investigate industry best practices for those findings and cite sources.\n\n(Step 3) @Writing Coach Turn the findings into a clear, persuasive three-minute briefing for my manager."}});
+englishDay(17,{mode:"Memory matching game",pairs:[
+  [undefined,"In-depth research across sources"],[undefined,"Data reasoning and charts"],[undefined,"Meeting notes and action items"],[undefined,"Planning and task tracking"],[undefined,"Writing feedback and editing"],[undefined,"Improve your prompts"]
+],reward:{n:"Memory Master"},learn:"Remember each Agent's specialty in one sentence, and you'll know whom to call on.",tryIt:{p:"I'm a [your role]. Recommend three ways Agents could help with my everyday work, with an example prompt for each."}});
+englishDay(18,{mode:"Skill cards · Select all that apply",skills:{
+  web:{n:"Web search",d:"Find current public information"},sp:{n:"Company knowledge",d:"Read internal documents and policies in SharePoint"},files:{n:"File access",d:"Read uploaded or specified files"},code:{n:"Code interpreter",d:"Calculate, analyze data and create charts"},img:{n:"Image generation",d:"Create images from a description"},mail:{n:"Outlook email",d:"Read and organize your email"},custom:{n:"Custom Skill",d:"Save a repeatable way of working"}
+},rounds:[
+  {task:"Analyze the attached Excel sales data, calculate growth by region and create a chart",why:"The Agent needs access to the file and a code interpreter to calculate and chart the results."},
+  {task:"Answer a new employee's question about leave policy and cite the company document",why:"The answer is in an internal document, so company knowledge is enough. A web search might return another company's policy."},
+  {task:"Summarize the latest industry news from this morning",why:"Web search can find current public information."},
+  {task:"Create a key visual for a year-end celebration",why:"This calls for image generation."},
+  {task:"Every Friday, summarize the week's email in the same format using the same steps",why:"Outlook access reads the emails; a custom Skill can preserve the repeatable workflow."}
+],reward:{n:"Skill Collector"},learn:"A Skill can capture reusable capabilities, tools or ways of working. Choose what the task needs; unrelated capabilities may distract from the goal.",tryIt:{p:"I want an Agent to help with [a recurring task]. What capabilities does it need, such as web search, company knowledge, a code interpreter or image generation? Which repeatable steps could be saved as a Skill?"}});
+englishDay(19,{mode:"Hands-on mission",brief:"🕵️ Agent, your mission is to open Researcher, complete a short piece of research and share a finding.",steps:["Open Microsoft 365 Copilot and choose Researcher","Copy the mission below, paste it and fill in the brackets","Read the report and identify one insight you can use tomorrow","Share that insight with a colleague or team channel"],mission:"@Researcher I'm responsible for [your work]. Research [a question I need answered this week], combining internal documents and public sources. Give me three findings, one recommended action and citations.",reward:{n:"Secret Agent"},learn:"Learning happens when you put it into practice. Congratulations on completing a real Agent mission!"});
+englishDay(20,{mode:"Choose the better fit",questions:[
+  {q:"⚔️ Task: Organize 500 customer comments and calculate the share in each category.",opts:[{fb:"Analyst wins! Categorization and percentages are data tasks."},{fb:"This is a calculation on a dataset, so Analyst is the better fit."}]},
+  {q:"⚔️ Task: Understand how the EU AI Act affects our industry.",opts:[{fb:"This requires research across sources rather than a calculation. Choose Researcher."},{fb:"Researcher wins! This calls for synthesizing regulations and analysis."}]},
+  {q:"⚔️ Task: Break project milestones into weekly tasks and track them.",opts:[{fb:"Facilitator helps with meetings; Planner is better for ongoing task tracking."},{fb:"Planner wins! Breaking down and tracking a plan is its specialty."}]}
+],reward:{n:"Matchup Champion"},learn:"Before choosing an Agent, identify whether your task is research, calculation, meetings, planning or writing.",tryIt:{p:"Research the impact of [a new regulation or trend] on [our industry]. Identify risks, opportunities and recommended preparation steps, with sources."}});
+englishDay(21,{mode:"Design workshop",steps:[
+  {q:"Step 1 | What role should your Agent play?",opts:["Customer support knowledge helper","New-hire onboarding guide","Sales proposal assistant","Meeting and project assistant"]},
+  {q:"Step 2 | Which knowledge sources should it use?",opts:["Company FAQs and policies (SharePoint)","Product manuals and specifications","Team discussions in Teams","Public company website"]},
+  {q:"Step 3 | What style and rules should it follow?",opts:["Professional and concise; always cite sources","Friendly and patient; explain step by step","Ask clarifying questions before answering","Use bullets and finish with suggested next steps"]}
+],reward:{n:"Agent Architect"},learn:"An Agent starts with a role, knowledge sources and instructions. Bring together what you've learned to design your first one!"});
+englishDay(22,{mode:"Christmas special · Personality quiz",questions:[
+  {q:"What's the first thing you do on Monday morning?",o:[["Read news and industry reports",undefined],["Check last week's metrics",undefined],["Organize the week's to-do list",undefined],["Write down new ideas",undefined]]},
+  {q:"What do colleagues most often ask you to help with?",o:[["Research and find answers",undefined],["Crunch numbers and analyze",undefined],["Schedule and track progress",undefined],["Develop ideas and write copy",undefined]]},
+  {q:"What frustrates you most?",o:[["Claims without evidence",undefined],["Decisions without data",undefined],["Meetings without conclusions",undefined],["Doing things the same way forever",undefined]]},
+  {q:"What would you handle at a Christmas party?",o:[["Research the best restaurant",undefined],["Calculate the budget and split costs",undefined],["Organize the schedule and roles",undefined],["Design games and decorations",undefined]]},
+  {q:"When you get a new task, what's your first thought?",o:[["See how others have done it",undefined],["Find out what data is available",undefined],["Plan steps and deadlines",undefined],["Try a different approach",undefined]]}
+],results:{R:{n:"Research Reindeer",d:"You're curious and value evidence. Your ideal partner: Researcher."},A:{n:"Analytics Elf",d:"You believe the data has a story to tell. Your ideal partner: Analyst."},O:{n:"Planning Penguin",d:"You keep things organized. Your ideal partners: Planner and Facilitator."},C:{n:"Idea Star",d:"You always have another idea. Your ideal partners: Idea Coach and Writing Coach."}},reward:{n:"Agent Personality"},learn:"Understanding your working style can help you choose an Agent to start with.",tryIt:{p:"My working style is [research, analytical, planning or creative]. Recommend three things I could regularly ask an Agent to help me with each week."}});
+englishDay(23,{mode:"Christmas special · Year-in-review prompt",reward:{n:"Year-in-Review Superstar"},learn:"This prompt brings together what you've learned: a clear time range, evidence, privacy exclusions and a defined output. Good prompts and the right Agent can produce a personal result."});
+englishDay(24,{mode:"Christmas special · Claim your badge",reward:{n:"Tree-top Star"},learn:"From “What is an Agent?” to “Look what Agents can help me do!” Merry Christmas—keep exploring next year 🎄"});
+
 /* ---------- state ---------- */
 function fresh(){var browserLang="zh",browserLanguages=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];for(var bi=0;bi<browserLanguages.length;bi++){if(/^en/i.test(browserLanguages[bi])){browserLang="en";break;}if(/^zh/i.test(browserLanguages[bi])){browserLang="zh";break;}}return {opened:{},done:{},tries:{},visits:[],preview:false,bingo:[4],design:null,persona:null,built:false,mystery:null,badge:null,lastNew:null,events:[],language:browserLang,theme:"microsoft"};}
 var S=fresh();
@@ -674,14 +805,24 @@ function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=c
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2400);}
-function copy(text,cb){function ok(){toast("✅ 已複製！貼到 Copilot 試試看");if(cb)cb();}
-  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){toast("請手動複製文字");}ta.remove();}
+function copy(text,cb){function ok(){toast(LANG==="en"?"✅ Copied! Paste it into Copilot to try it.":"✅ 已複製！貼到 Copilot 試試看");if(cb)cb();}
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){toast(LANG==="en"?"Please copy the text manually.":"請手動複製文字");}ta.remove();}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fallback);}else fallback();}
 function confetti(n){var em=["🎉","✨","❄️","🎄","⭐","🎁"];for(var i=0;i<n;i++){var c=el("div","confetti",em[i%em.length]);c.style.left=Math.random()*100+"vw";c.style.animationDuration=(2+Math.random()*2)+"s";c.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(c);(function(x){setTimeout(function(){x.remove();},4800);})(c);}}
-function agentBtn(o){if(o.a){var g=AG[o.a];return '<span class="ic">'+g.icon+'</span><span class="nm">'+esc(g.name)+'</span><span class="ch">'+esc(g.char)+'</span>';}return esc(o.t);}
+var AG_EN={
+  researcher:{char:"Research Reindeer",desc:"Gathers and synthesizes information from multiple sources for in-depth research."},
+  analyst:{char:"Analytics Elf",desc:"Analyzes data, reasons through questions and creates charts."},
+  facilitator:{char:"Meeting Snowman",desc:"Helps manage meeting agendas, notes and action items."},
+  planner:{char:"Planning Penguin",desc:"Breaks down plans into tasks and tracks progress."},
+  writing:{char:"Writing Gingerbread",desc:"Provides feedback on clarity, tone and structure."},
+  prompt:{char:"Prompt Owl",desc:"Helps make prompts clearer and more effective."},
+  idea:{char:"Idea Star",desc:"Helps brainstorm and refine ideas."}
+};
+function agentDetail(k,field){return LANG==="en"?AG_EN[k][field]:AG[k][field];}
+function agentBtn(o){if(o.a){var g=AG[o.a];return '<span class="ic">'+g.icon+'</span><span class="nm">'+esc(g.name)+'</span><span class="ch">'+esc(agentDetail(o.a,"char"))+'</span>';}return esc(o.t);}
 function atPrompt(t){var names=Object.keys(AG).map(function(k){return AG[k].name;});return (names.indexOf(t.who)>=0&&t.p.charAt(0)!=="@")?"@"+t.who+" "+t.p:t.p;}
 function ghost(txt){return el("button","btn ghost",txt);}
-function rewardOf(d){var day=DAYS[d-1];if(d===22&&S.persona)return {i:S.persona.i,n:S.persona.n};if(d===24&&S.badge)return {i:S.badge.i,n:S.badge.n};return day.reward;}
+function rewardOf(d){var day=LANG==="en"?DAYS_EN[d-1]:DAYS[d-1];if(d===22&&S.persona){var p=day.results[S.persona.k];return p?{i:p.i,n:p.n}:{i:S.persona.i,n:S.persona.n};}if(d===24&&S.badge){var tier=tierOf(S.badge.count);return {i:S.badge.i,n:tier.n};}return day.reward;}
 
 /* ---------- snow ---------- */
 (function(){var s=$("snow");for(var i=0;i<36;i++){var f=el("div","flake",Math.random()>.5?"❄":"•");f.style.left=Math.random()*100+"vw";f.style.fontSize=(8+Math.random()*14)+"px";f.style.animationDuration=(8+Math.random()*12)+"s";f.style.animationDelay=(-Math.random()*20)+"s";s.appendChild(f);}})();
@@ -757,7 +898,7 @@ function snowPath(base,hw,n){var l=200-hw+6,r=200+hw-6,w=(r-l)/n,d="";for(var i=
 var TIERS=[[62,172,72,4],[118,262,112,5],[200,356,148,6],[290,452,178,7]];
 var GARLAND=["M156,160 Q200,184 244,154","M122,236 Q190,268 280,226","M100,322 Q205,362 300,306","M76,420 Q190,462 324,404"];
 function renderTree(){
-  var s='<svg viewBox="0 -20 400 540" role="img" aria-label="我的聖誕樹"><defs>'+
+  var s='<svg viewBox="0 -20 400 540" role="img" aria-label="'+(LANG==="en"?"My Christmas tree":"我的聖誕樹")+'"><defs>'+
   '<radialGradient id="halo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>'+
   '<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fae6e"/><stop offset=".55" stop-color="#1e7a4a"/><stop offset="1" stop-color="#0f4f30"/></linearGradient>'+
   '<linearGradient id="leafShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>'+
@@ -798,7 +939,7 @@ function renderTree(){
         '<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+colorOf(d)+'"/>'+
         '<circle cx="'+x+'" cy="'+y+'" r="15" fill="url(#gloss)"/>'+
         '<text x="'+x+'" y="'+(y+5.5)+'" text-anchor="middle" font-size="15">'+rw.i+'</text>'+
-        '<title>第 '+d+' 關：'+esc(rw.n)+'</title></g>';}
+        '<title>'+(LANG==="en"?"Challenge "+d+": ":"第 "+d+" 關：")+esc(rw.n)+'</title></g>';}
     else s+='<g data-day="'+d+'" class="orn"><circle cx="'+x+'" cy="'+y+'" r="11" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.55)" stroke-width="1.3" stroke-dasharray="2.5 3"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="10" font-weight="700" fill="rgba(255,255,255,.75)">'+d+'</text></g>';
   }
   /* 樹頂之星 */
@@ -807,13 +948,13 @@ function renderTree(){
   if(lit){for(var r=0;r<12;r++){var a=Math.PI/6*r;s+='<line x1="'+(200+38*Math.cos(a)).toFixed(1)+'" y1="'+(40+38*Math.sin(a)).toFixed(1)+'" x2="'+(200+54*Math.cos(a)).toFixed(1)+'" y2="'+(40+54*Math.sin(a)).toFixed(1)+'" stroke="#ffe680" stroke-width="2" stroke-linecap="round" opacity=".7"/>';}
     s+='<polygon points="'+starPts(200,40,32,14)+'" fill="url(#starG)" stroke="#fff6c8" stroke-width="2" stroke-linejoin="round"/>';}
   else s+='<polygon points="'+starPts(200,40,30,13)+'" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="4 4" stroke-linejoin="round"/><text x="200" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.8)">24</text>';
-  s+='<title>樹頂之星（第 24 關）</title></g>';
+  s+='<title>'+(LANG==="en"?"Tree-top star (Challenge 24)":"樹頂之星（第 24 關）")+'</title></g>';
   s+='</svg>';
   var t=$("tree");t.innerHTML=s;
   Array.prototype.forEach.call(t.querySelectorAll("[data-day]"),function(g){g.addEventListener("click",function(){var d=+g.getAttribute("data-day");
-    if(S.done[d])toast(rewardOf(d).i+" 第 "+d+" 關「"+DAYS[d-1].title+"」：獲得 "+rewardOf(d).n);
-    else if(unlocked(d)){toast("🎁 第 "+d+" 關還沒完成，馬上去挑戰！");openDay(d);}
-    else toast("🔒 第 "+d+" 關會在 12/"+d+" 開放");});});
+    if(S.done[d])toast(LANG==="en"?rewardOf(d).i+" Challenge "+d+" (“"+DAY_TITLES_EN[d-1]+"”): earned "+rewardOf(d).n:rewardOf(d).i+" 第 "+d+" 關「"+DAYS[d-1].title+"」：獲得 "+rewardOf(d).n);
+    else if(unlocked(d)){toast(LANG==="en"?"🎁 Challenge "+d+" isn't complete yet. Give it a try!":"🎁 第 "+d+" 關還沒完成，馬上去挑戰！");openDay(d);}
+    else toast(LANG==="en"?"🔒 Challenge "+d+" opens on Dec "+d+".":"🔒 第 "+d+" 關會在 12/"+d+" 開放");});});
   S.lastNew=null;save();
   $("tOrn").textContent=ornCount();
   $("tStar").innerHTML=lit?(LANG==="en"?"⭐ Tree-top star: <b style='font-size:17px'>Lit!</b> Merry Christmas!":"⭐ 樹頂之星：<b style='font-size:17px'>已點亮！</b>聖誕快樂！"):(LANG==="en"?"Tree-top star: Complete the final challenge on Dec 24 to light it up":"樹頂之星：尚未點亮（完成 12/24 最後一關即可點亮）");
@@ -834,12 +975,12 @@ overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&overlay.classList.contains("show"))closeModal();});
 
 function openDay(d){
-  var day=DAYS[d-1];clearTimers();
+  var day=LANG==="en"?DAYS_EN[d-1]:DAYS[d-1];clearTimers();
   if(!S.opened[d]){S.opened[d]=true;track("calendar_open",d);}
   modal.style.setProperty("--c",colorOf(d));modal.innerHTML="";
   var title=LANG==="en"?DAY_TITLES_EN[d-1]:day.title;
   var phaseTitle=LANG==="en"?UI.en.phases[phaseOf(d)][0]:PHASES[phaseOf(d)].t;
-  var head=el("div","mhead",'<div class="meta">'+(LANG==="en"?"Challenge ":"第 ")+d+(LANG==="en"?"・Dec ":" 關・12/")+d+"・"+phaseTitle+'</div><h2>'+esc(title)+'</h2><span class="mode">'+(LANG==="en"?"Christmas special":esc(day.mode))+'</span>');
+  var head=el("div","mhead",'<div class="meta">'+(LANG==="en"?"Challenge ":"第 ")+d+(LANG==="en"?"・Dec ":" 關・12/")+d+"・"+phaseTitle+'</div><h2>'+esc(title)+'</h2><span class="mode">'+esc(day.mode)+'</span>');
   var x=el("button","close","✕");x.setAttribute("aria-label",LANG==="en"?"Close":"關閉");x.addEventListener("click",closeModal);head.appendChild(x);
   var body=el("div","mbody");modal.appendChild(head);modal.appendChild(body);
   overlay.classList.add("show");overlay.scrollTop=0;
@@ -869,7 +1010,7 @@ function reveal(day,body,extra){
   w.appendChild(el("div","reward",'<span class="big">'+rw.i+'</span><h3>'+(extra.headline?esc(extra.headline):(LANG==="en"?"Congratulations! You earned “"+esc(rw.n)+"”":"恭喜過關！你獲得了「"+esc(rw.n)+"」"))+'</h3>'+(extra.sub?'<div>'+extra.sub+'</div>':"")));
   w.appendChild(el("div","treenote",day.d===24?(LANG==="en"?"⭐ Tree-top star lit! Take a look at your tree.":"⭐ 樹頂之星已點亮！快去看看你的聖誕樹"):(LANG==="en"?"🎄 A new ornament was added to your tree ("+ornCount()+" / 23)":"🎄 已在你的聖誕樹掛上一個新裝飾（"+ornCount()+" / 23）")));
   if(day.learn)w.appendChild(el("div","learn",esc(day.learn)));
-  var t=extra.noTry?null:(extra.tryIt||day.tryIt);if(!t&&day.type==="wrapped"&&S.wrapStart){t={who:"Copilot",p:wrappedPrompt(S.wrapName||"[你的名字]",S.wrapLabel||"年度",pd(S.wrapStart),pd(S.wrapEnd))};}if(!t&&day.pool&&S.mystery!=null){var mg=day.pool[S.mystery];t={who:mg.who,p:mg.p};}
+  var t=extra.noTry?null:(extra.tryIt||day.tryIt);if(!t&&day.type==="wrapped"&&S.wrapStart){t={who:"Copilot",p:wrappedPrompt(S.wrapName||(LANG==="en"?"[your name]":"[你的名字]"),S.wrapLabel||(LANG==="en"?"Year":"年度"),pd(S.wrapStart),pd(S.wrapEnd))};}if(!t&&day.pool&&S.mystery!=null){var mg=day.pool[S.mystery];t={who:mg.who,p:mg.p};}
   if(t){
     var tp=atPrompt(t);t={who:t.who,intro:t.intro,p:tp};
     var box=el("div","try");box.innerHTML='<h4>'+(LANG==="en"?"Today's practice →":"今日實戰挑戰 →")+'</h4><div style="margin-bottom:8px">'+(t.intro?esc(t.intro)+"<br>":"")+(LANG==="en"?"Suggested Agent: ":"建議使用：")+'<b>'+esc(t.who)+'</b></div><div class="promptbox">'+esc(t.p)+'</div>';
@@ -892,12 +1033,12 @@ function gQuiz(day,root,done){
   var qs=day.questions,i=0,score=0,lives=day.lives||0;
   function show(){
     root.innerHTML="";var q=qs[i];var tf=q.ans!==undefined;
-    if(qs.length>1)root.appendChild(el("div","qcount","第 "+(i+1)+" / "+qs.length+" 題"+(day.lives?'　<span class="hearts">'+"❤️".repeat(lives)+"🤍".repeat(day.lives-lives)+'</span>':"")));
-    if(q.whoami)root.appendChild(el("p","whoami","我是誰？"));
+    if(qs.length>1)root.appendChild(el("div","qcount",(LANG==="en"?"Question "+(i+1)+" / "+qs.length:"第 "+(i+1)+" / "+qs.length+" 題")+(day.lives?'　<span class="hearts">'+"❤️".repeat(lives)+"🤍".repeat(day.lives-lives)+'</span>':"")));
+    if(q.whoami)root.appendChild(el("p","whoami",LANG==="en"?"Who am I?":"我是誰？"));
     if(q.tags){var tg=el("div","tags");q.tags.forEach(function(t){tg.appendChild(el("span","tag",esc(t)));});root.appendChild(tg);}
     if(q.speech)root.appendChild(el("div","speech",esc(q.speech)));
     root.appendChild(el("div","qtitle",esc(q.q).replace(/\n/g,"<br>")));
-    var opts=tf?[{t:"⭕ 對",ok:q.ans===true,fb:q.fb},{t:"❌ 錯",ok:q.ans===false,fb:q.fb}]:q.opts;
+    var opts=tf?[{t:LANG==="en"?"⭕ True":"⭕ 對",ok:q.ans===true,fb:q.fb},{t:LANG==="en"?"❌ False":"❌ 錯",ok:q.ans===false,fb:q.fb}]:q.opts;
     if(day.shuffle)opts=shuffle(opts);
     var cols=tf?2:(q.cols||1);
     var box=el("div","opts"+(cols>1?" cols"+cols:""));root.appendChild(box);
@@ -909,12 +1050,12 @@ function gQuiz(day,root,done){
         if(day.poll)b.classList.add("sel");
         else{b.classList.add(o.ok?"ok":"bad");opts.forEach(function(z,k){if(z.ok)btns[k].classList.add("ok");});}
         if(ok)score++;else if(day.lives)lives--;
-        var msg=tf?((ok?"✅ 答對了！":"❌ 再想想～")+o.fb):((day.poll?"✨ ":ok?"✅ ":"❌ ")+o.fb);
+        var msg=tf?((LANG==="en"?(ok?"✅ Correct! ":"❌ Not quite. "):(ok?"✅ 答對了！":"❌ 再想想～"))+o.fb):((day.poll?"✨ ":ok?"✅ ":"❌ ")+o.fb);
         fb.className="fb "+(day.poll?"info":ok?"ok":"bad");fb.textContent=msg;
         var ac=el("div","actions");root.appendChild(ac);
-        if(day.lives&&lives===0){var rt=el("button","btn red","💥 愛心用完了，再挑戰一次");rt.addEventListener("click",function(){i=0;score=0;lives=day.lives;show();});ac.appendChild(rt);return;}
-        var last=i===qs.length-1;var nb=el("button","btn",last?"打開禮物 🎁":"下一題 →");
-        nb.addEventListener("click",function(){if(last)done({sub:qs.length>1&&!day.poll?"答對 "+score+" / "+qs.length+" 題":""});else{i++;show();}});ac.appendChild(nb);
+        if(day.lives&&lives===0){var rt=el("button","btn red",LANG==="en"?"💥 Out of lives. Try again":"💥 愛心用完了，再挑戰一次");rt.addEventListener("click",function(){i=0;score=0;lives=day.lives;show();});ac.appendChild(rt);return;}
+        var last=i===qs.length-1;var nb=el("button","btn",LANG==="en"?(last?"Open gift 🎁":"Next question →"):(last?"打開禮物 🎁":"下一題 →"));
+        nb.addEventListener("click",function(){if(last)done({sub:qs.length>1&&!day.poll?(LANG==="en"?score+" / "+qs.length+" correct":"答對 "+score+" / "+qs.length+" 題"):""});else{i++;show();}});ac.appendChild(nb);
       });});
   }
   show();
@@ -922,30 +1063,30 @@ function gQuiz(day,root,done){
 
 /* ---------- 配對 ---------- */
 function gMatch(day,root,done){
-  root.appendChild(el("div","qtitle","先點一位 Agent，再點它最適合的任務。"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"Select an Agent, then select the task that best fits.":"先點一位 Agent，再點它最適合的任務。"));
   var m=el("div","match");var L=el("div","col"),Rr=el("div","col");m.appendChild(L);m.appendChild(Rr);root.appendChild(m);
   var fb=el("div");root.appendChild(fb);var sel=null,cnt=0,lefts=[];
   shuffle(day.pairs).forEach(function(p){var b=el("button","opt",agentBtn({a:p[0]}));b._k=p[0];lefts.push(b);L.appendChild(b);
     b.addEventListener("click",function(){if(b.disabled)return;lefts.forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");sel=b;});});
   shuffle(day.pairs).forEach(function(p){var b=el("button","opt",esc(p[1]));b._k=p[0];Rr.appendChild(b);
     b.addEventListener("click",function(){
-      if(!sel){fb.className="fb info";fb.textContent="請先點左邊的 Agent 喔！";return;}
+      if(!sel){fb.className="fb info";fb.textContent=LANG==="en"?"Select an Agent on the left first.":"請先點左邊的 Agent 喔！";return;}
       if(sel._k===b._k){sel.classList.remove("sel");sel.classList.add("ok");b.classList.add("ok");sel.disabled=true;b.disabled=true;sel=null;cnt++;
-        fb.className="fb ok";fb.textContent="💞 配對成功！"+AG[b._k].desc;
-        if(cnt===day.pairs.length){var ac=el("div","actions");var nb=el("button","btn","全部配對完成！打開禮物 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);root.appendChild(ac);}
-      }else{b.classList.add("bad");setTimeout(function(){b.classList.remove("bad");},500);fb.className="fb bad";fb.textContent="💔 不太合適，再試試看！";}
+        fb.className="fb ok";fb.textContent=(LANG==="en"?"💞 It's a match! ":"💞 配對成功！")+agentDetail(b._k,"desc");
+        if(cnt===day.pairs.length){var ac=el("div","actions");var nb=el("button","btn",LANG==="en"?"All matched! Open gift 🎁":"全部配對完成！打開禮物 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);root.appendChild(ac);}
+      }else{b.classList.add("bad");setTimeout(function(){b.classList.remove("bad");},500);fb.className="fb bad";fb.textContent=LANG==="en"?"💔 Not quite. Try again!":"💔 不太合適，再試試看！";}
     });});
 }
 
 /* ---------- 神秘禮物 ---------- */
 function gMystery(day,root,done){
-  root.appendChild(el("div","qtitle","🎅 聖誕老人準備了 3 個神秘禮物，憑直覺選一個！"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"🎅 Santa has three mystery gifts. Pick one!":"🎅 聖誕老人準備了 3 個神秘禮物，憑直覺選一個！"));
   var box=el("div","opts cols3");root.appendChild(box);
-  ["🎁","🎀","📦"].forEach(function(e,k){var b=el("button","opt",'<span class="ic" style="font-size:56px">'+e+'</span><span class="nm">禮物 '+(k+1)+'</span>');box.appendChild(b);
+  ["🎁","🎀","📦"].forEach(function(e,k){var b=el("button","opt",'<span class="ic" style="font-size:56px">'+e+'</span><span class="nm">'+(LANG==="en"?"Gift ":"禮物 ")+(k+1)+'</span>');box.appendChild(b);
     b.addEventListener("click",function(){
       if(S.mystery==null){S.mystery=Math.floor(Math.random()*day.pool.length);save();}
       var g=day.pool[S.mystery];
-      done({reward:{i:g.i,n:day.reward.n},headline:"你抽到了 "+g.who+" 的實用 Prompt！",tryIt:{who:g.who,p:g.p}});
+      done({reward:{i:g.i,n:day.reward.n},headline:LANG==="en"?"You found a useful prompt for "+g.who+"!":"你抽到了 "+g.who+" 的實用 Prompt！",tryIt:{who:g.who,p:g.p}});
     });});
 }
 
@@ -954,7 +1095,7 @@ function gSpeed(day,root,done){
   var items=shuffle(day.items),i=0,score=0,keys=Object.keys(AG);
   function show(){
     root.innerHTML="";var it=items[i];
-    root.appendChild(el("div","qcount","💘 第 "+(i+1)+" / "+items.length+" 位約會對象・得分 "+score));
+    root.appendChild(el("div","qcount",LANG==="en"?"💘 Match "+(i+1)+" / "+items.length+" · Score "+score:"💘 第 "+(i+1)+" / "+items.length+" 位約會對象・得分 "+score));
     var tm=el("div","timer",'<div></div>');root.appendChild(tm);
     root.appendChild(el("div","qtitle","「"+esc(it[0])+"」"));
     var opts=shuffle([it[1]].concat(shuffle(keys.filter(function(k){return k!==it[1];})).slice(0,2)));
@@ -963,24 +1104,24 @@ function gSpeed(day,root,done){
     function finish(k){if(answered)return;answered=true;clearInterval(iv);
       btns.forEach(function(b){b.disabled=true;if(b._k===it[1])b.classList.add("ok");else if(b._k===k)b.classList.add("bad");});
       var ok=k===it[1];if(ok)score++;
-      fb.className="fb "+(ok?"ok":"bad");fb.textContent=(k==null?"⏰ 時間到！":ok?"💘 天作之合！":"💔 錯過了！")+"正解："+AG[it[1]].name+"——"+AG[it[1]].desc;
-      var ac=el("div","actions");var last=i===items.length-1;var nb=el("button","btn",last?"看結果 🎁":"下一位 →");
-      nb.addEventListener("click",function(){if(last)done({sub:"配對成功 "+score+" / "+items.length+" 組"+(score===items.length?"，完美！":"")});else{i++;show();}});ac.appendChild(nb);root.appendChild(ac);}
+      fb.className="fb "+(ok?"ok":"bad");fb.textContent=(LANG==="en"?(k==null?"⏰ Time's up! ":ok?"💘 Perfect match! ":"💔 Not quite! "):(k==null?"⏰ 時間到！":ok?"💘 天作之合！":"💔 錯過了！"))+(LANG==="en"?"Answer: ":"正解：")+AG[it[1]].name+" — "+agentDetail(it[1],"desc");
+      var ac=el("div","actions");var last=i===items.length-1;var nb=el("button","btn",LANG==="en"?(last?"See results 🎁":"Next →"):(last?"看結果 🎁":"下一位 →"));
+      nb.addEventListener("click",function(){if(last)done({sub:LANG==="en"?"Matched "+score+" / "+items.length+(score===items.length?" — perfect!":""):"配對成功 "+score+" / "+items.length+" 組"+(score===items.length?"，完美！":"")});else{i++;show();}});ac.appendChild(nb);root.appendChild(ac);}
     opts.forEach(function(k){var b=el("button","opt",agentBtn({a:k}));b._k=k;btns.push(b);box.appendChild(b);b.addEventListener("click",function(){finish(k);});});
     var bar=tm.firstChild;iv=setInterval(function(){left--;bar.style.width=(left/(day.secs*10)*100)+"%";if(left<=0)finish(null);},100);timers.push(iv);
   }
-  root.appendChild(el("div","qtitle","5 個工作需求，每題 "+day.secs+" 秒，快速幫它找到最速配的 Agent！"));
-  var go=el("button","btn red","開始快速約會 💘");go.addEventListener("click",show);root.appendChild(go);
+  root.appendChild(el("div","qtitle",LANG==="en"?"Match five work requests to an Agent. You have "+day.secs+" seconds for each!":"5 個工作需求，每題 "+day.secs+" 秒，快速幫它找到最速配的 Agent！"));
+  var go=el("button","btn red",LANG==="en"?"Start speed dating 💘":"開始快速約會 💘");go.addEventListener("click",show);root.appendChild(go);
 }
 
 /* ---------- 賓果 ---------- */
 var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function gBingo(day,root,done){
-  root.appendChild(el("div","qtitle","這週真的去做，完成後回來打勾！連成一條線就賓果 🎄"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"Try these activities this week and check them off. Complete a line for bingo! 🎄":"這週真的去做，完成後回來打勾！連成一條線就賓果 🎄"));
   var g=el("div","bingo");root.appendChild(g);var fb=el("div");root.appendChild(fb);var ac=el("div","actions");root.appendChild(ac);
   function hasLine(){return LINES.some(function(l){return l.every(function(x){return S.bingo.indexOf(x)>=0;});});}
-  function upd(){ac.innerHTML="";if(hasLine()){fb.className="fb ok";fb.textContent="🎉 賓果！你已經把 Agent 用進日常工作了！";var nb=el("button","btn","領取賓果獎勵 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);}
-    else{fb.className="fb info";fb.textContent="已完成 "+S.bingo.length+" / 9 格。不用一次完成，這週內隨時回來打勾。";}}
+  function upd(){ac.innerHTML="";if(hasLine()){fb.className="fb ok";fb.textContent=LANG==="en"?"🎉 Bingo! You're putting Agents to work.":"🎉 賓果！你已經把 Agent 用進日常工作了！";var nb=el("button","btn",LANG==="en"?"Claim your bingo reward 🎁":"領取賓果獎勵 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);}
+    else{fb.className="fb info";fb.textContent=LANG==="en"?S.bingo.length+" / 9 squares marked. Come back any time this week to mark more.":"已完成 "+S.bingo.length+" / 9 格。不用一次完成，這週內隨時回來打勾。";}}
   day.cells.forEach(function(c,k){var b=el("button","bcell"+(k===4?" free":""),esc(c));if(S.bingo.indexOf(k)>=0&&k!==4)b.classList.add("on");g.appendChild(b);
     b.addEventListener("click",function(){if(k===4)return;var p=S.bingo.indexOf(k);if(p>=0){S.bingo.splice(p,1);b.classList.remove("on");}else{S.bingo.push(k);b.classList.add("on");track("bingo_mark",12);}save();upd();});});
   upd();
@@ -988,32 +1129,32 @@ function gBingo(day,root,done){
 
 /* ---------- 複選 ---------- */
 function gMulti(day,root,done){
-  root.appendChild(el("div","speech","原始 Prompt：<b>"+esc(day.bad)+"</b>"));
+  root.appendChild(el("div","speech",(LANG==="en"?"Original prompt: ":"原始 Prompt：")+"<b>"+esc(day.bad)+"</b>"));
   root.appendChild(el("div","qtitle",esc(day.q)));
   var box=el("div","opts cols2");root.appendChild(box);var picked={},btns=[];
   day.opts.forEach(function(o,k){var b=el("button","opt",esc(o.t));btns.push(b);box.appendChild(b);b.addEventListener("click",function(){picked[k]=!picked[k];b.classList.toggle("sel",!!picked[k]);});});
   var fb=el("div");root.appendChild(fb);var ac=el("div","actions");root.appendChild(ac);
-  var chk=el("button","btn","檢查答案");ac.appendChild(chk);
+  var chk=el("button","btn",LANG==="en"?"Check answers":"檢查答案");ac.appendChild(chk);
   chk.addEventListener("click",function(){
     var hit=0,need=0,wrong=0;day.opts.forEach(function(o,k){if(o.ok)need++;if(picked[k]&&o.ok)hit++;if(picked[k]&&!o.ok)wrong++;btns[k].disabled=true;btns[k].classList.remove("sel");if(o.ok)btns[k].classList.add("ok");else if(picked[k])btns[k].classList.add("bad");});
     var perfect=hit===need&&!wrong;
     fb.className="fb "+(perfect?"ok":"info");
-    fb.innerHTML=(perfect?"✅ 完全正確！":"你找到 "+hit+" / "+need+" 個關鍵"+(wrong?"，另外選了 "+wrong+" 個干擾選項":"")+"。綠色的是正確答案。")+'<div style="margin-top:10px"><b>✨ 改寫後的 Prompt：</b></div><div class="promptbox" style="margin-top:6px">'+esc(day.after)+'</div>';
-    ac.innerHTML="";var nb=el("button","btn","打開禮物 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);
+    fb.innerHTML=(LANG==="en"?(perfect?"✅ Perfect!":"You found "+hit+" / "+need+" key details"+(wrong?" and selected "+wrong+" distractor(s)":"")+". Correct answers are green."):(perfect?"✅ 完全正確！":"你找到 "+hit+" / "+need+" 個關鍵"+(wrong?"，另外選了 "+wrong+" 個干擾選項":"")+"。綠色的是正確答案。"))+'<div style="margin-top:10px"><b>'+(LANG==="en"?"✨ Improved prompt:":"✨ 改寫後的 Prompt：")+'</b></div><div class="promptbox" style="margin-top:6px">'+esc(day.after)+'</div>';
+    ac.innerHTML="";var nb=el("button","btn",LANG==="en"?"Open gift 🎁":"打開禮物 🎁");nb.addEventListener("click",function(){done();});ac.appendChild(nb);
   });
 }
 
 /* ---------- 翻牌 ---------- */
 function gMemory(day,root,done){
   var moves=0,found=0,open=[],lock=false;
-  var info=el("div","qcount","翻開兩張牌，配對 Agent 與它的專長。步數：0");root.appendChild(info);
+  var info=el("div","qcount",LANG==="en"?"Turn over two cards to match each Agent with its specialty. Moves: 0":"翻開兩張牌，配對 Agent 與它的專長。步數：0");root.appendChild(info);
   var g=el("div","memgrid");root.appendChild(g);var cards=[];
   day.pairs.forEach(function(p,k){cards.push({k:k,h:'<span class="e">'+AG[p[0]].icon+'</span>'+esc(AG[p[0]].name)});cards.push({k:k,h:'<span class="e">💡</span>'+esc(p[1])});});
   shuffle(cards).forEach(function(c){var b=el("button","mcard",'<span class="back">❄</span><span class="face">'+c.h+'</span>');b._k=c.k;g.appendChild(b);
     b.addEventListener("click",function(){if(lock||b.classList.contains("flip")||b.classList.contains("matched"))return;b.classList.add("flip");open.push(b);
-      if(open.length===2){moves++;info.textContent="翻開兩張牌，配對 Agent 與它的專長。步數："+moves;
+      if(open.length===2){moves++;info.textContent=LANG==="en"?"Turn over two cards to match each Agent with its specialty. Moves: "+moves:"翻開兩張牌，配對 Agent 與它的專長。步數："+moves;
         if(open[0]._k===open[1]._k){open.forEach(function(x){x.classList.remove("flip");x.classList.add("matched");});open=[];found++;
-          if(found===day.pairs.length){var ac=el("div","actions");var nb=el("button","btn","全部配對！打開禮物 🎁");nb.addEventListener("click",function(){done({sub:"共使用 "+moves+" 步"});});ac.appendChild(nb);root.appendChild(ac);}}
+          if(found===day.pairs.length){var ac=el("div","actions");var nb=el("button","btn",LANG==="en"?"All matched! Open gift 🎁":"全部配對！打開禮物 🎁");nb.addEventListener("click",function(){done({sub:LANG==="en"?"Completed in "+moves+" moves":"共使用 "+moves+" 步"});});ac.appendChild(nb);root.appendChild(ac);}}
         else{lock=true;setTimeout(function(){open.forEach(function(x){x.classList.remove("flip");});open=[];lock=false;},900);}}
     });});
 }
@@ -1040,65 +1181,65 @@ function gOrder(day,root,done){
 /* ---------- 秘密任務 ---------- */
 function gMission(day,root,done){
   root.appendChild(el("div","speech",esc(day.brief)));
-  root.appendChild(el("div","qcount","🔐 機密任務指令"));
+  root.appendChild(el("div","qcount",LANG==="en"?"🔐 Mission instructions":"🔐 機密任務指令"));
   root.appendChild(el("div","promptbox",esc(day.mission)));
-  var ac0=el("div","actions");var cp=el("button","btn green","📋 複製任務");cp.addEventListener("click",function(){copy(day.mission,function(){S.tries[19]=true;track("try_agent",19);});});
-  var go=el("a","btn blue","🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[19]=true;track("try_agent",19);});
+  var ac0=el("div","actions");var cp=el("button","btn green",LANG==="en"?"📋 Copy mission":"📋 複製任務");cp.addEventListener("click",function(){copy(day.mission,function(){S.tries[19]=true;track("try_agent",19);});});
+  var go=el("a","btn blue",LANG==="en"?"🚀 Open Copilot":"🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[19]=true;track("try_agent",19);});
   ac0.appendChild(cp);ac0.appendChild(go);root.appendChild(ac0);
-  root.appendChild(el("div","qtitle","任務進度"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"Mission progress":"任務進度"));
   var st=el("div","steps");root.appendChild(st);var ac=el("div","actions");root.appendChild(ac);var on={};
   day.steps.forEach(function(s,k){var b=el("button","step",'<span class="box">✓</span><span>'+esc(s)+'</span>');st.appendChild(b);
     b.addEventListener("click",function(){on[k]=!on[k];b.classList.toggle("on",!!on[k]);upd();});});
   function upd(){ac.innerHTML="";var n=Object.keys(on).filter(function(k){return on[k];}).length;
-    if(n===day.steps.length){var nb=el("button","btn","任務完成！🎁");nb.addEventListener("click",function(){done({headline:"任務完成！你解鎖了「秘密特務」"});});ac.appendChild(nb);}}
+    if(n===day.steps.length){var nb=el("button","btn",LANG==="en"?"Mission complete! 🎁":"任務完成！🎁");nb.addEventListener("click",function(){done({headline:LANG==="en"?"Mission complete! You unlocked Secret Agent.":"任務完成！你解鎖了「秘密特務」"});});ac.appendChild(nb);}}
 }
 
 /* ---------- 打造你的聖誕 Agent ---------- */
 function gBuild(day,root,done){
   var i=0,pick={};
   function show(){root.innerHTML="";var s=day.steps[i];
-    root.appendChild(el("div","qcount","設計進度 "+(i+1)+" / "+(day.steps.length+1)));
+    root.appendChild(el("div","qcount",LANG==="en"?"Design progress "+(i+1)+" / "+(day.steps.length+1):"設計進度 "+(i+1)+" / "+(day.steps.length+1)));
     root.appendChild(el("div","qtitle",esc(s.q)));
     var box=el("div","opts cols2");root.appendChild(box);
     s.opts.forEach(function(o){var b=el("button","opt",esc(o));box.appendChild(b);b.addEventListener("click",function(){pick[s.k]=o;if(i<day.steps.length-1){i++;show();}else form();});});}
   function field(id,label,val,area){var f=el("div","field");f.appendChild(el("label",null,label));var inp=document.createElement(area?"textarea":"input");inp.id=id;inp.value=val;f.appendChild(inp);root.appendChild(f);return inp;}
   function form(){root.innerHTML="";S.design=pick;save();
-    root.appendChild(el("div","qcount","設計進度 4 / 4"));
-    root.appendChild(el("div","qtitle","📐 最後一步：完成你的 Agent 設計卡（可以直接修改）"));
-    var fName=field("bName","🎅 Agent 名稱","聖誕"+pick.role);
-    var fDesc=field("bDesc","📝 描述（它幫誰、做什麼？）","協助團隊成員快速取得正確資訊，扮演「"+pick.role+"」的角色。",true);
-    var fInst=field("bInst","📜 指示","你是一位「"+pick.role+"」。\n- 只根據提供的知識來源回答，找不到時請誠實說明，並建議下一步。\n- 回答風格："+pick.style+"。\n- 一律使用繁體中文回答。",true);
-    var fKnow=field("bKnow","📚 知識來源",pick.knowledge);
-    var fStart=field("bStart","💬 開場提示（3 個，每行一個）","這個問題的標準處理流程是什麼？\n幫我整理這份文件的重點\n新同事最常問的 5 個問題是什麼？",true);
+    root.appendChild(el("div","qcount",LANG==="en"?"Design progress 4 / 4":"設計進度 4 / 4"));
+    root.appendChild(el("div","qtitle",LANG==="en"?"📐 Last step: Complete your editable Agent design card":"📐 最後一步：完成你的 Agent 設計卡（可以直接修改）"));
+    var fName=field("bName",LANG==="en"?"🎅 Agent name":"🎅 Agent 名稱",LANG==="en"?"Holiday "+pick.role:"聖誕"+pick.role);
+    var fDesc=field("bDesc",LANG==="en"?"📝 Description (who does it help, and how?)":"📝 描述（它幫誰、做什麼？）",LANG==="en"?"Help team members find accurate information as a "+pick.role+".":"協助團隊成員快速取得正確資訊，扮演「"+pick.role+"」的角色。",true);
+    var fInst=field("bInst",LANG==="en"?"📜 Instructions":"📜 指示",LANG==="en"?"You are a "+pick.role+".\n- Base answers on the supplied knowledge sources. If information is unavailable, say so and suggest a next step.\n- Response style: "+pick.style+".\n- Respond in English.":"你是一位「"+pick.role+"」。\n- 只根據提供的知識來源回答，找不到時請誠實說明，並建議下一步。\n- 回答風格："+pick.style+"。\n- 一律使用繁體中文回答。",true);
+    var fKnow=field("bKnow",LANG==="en"?"📚 Knowledge sources":"📚 知識來源",pick.knowledge);
+    var fStart=field("bStart",LANG==="en"?"💬 Starter prompts (three, one per line)":"💬 開場提示（3 個，每行一個）",LANG==="en"?"What is the standard process for this issue?\nSummarize the key points of this document.\nWhat are the five questions new team members ask most often?":"這個問題的標準處理流程是什麼？\n幫我整理這份文件的重點\n新同事最常問的 5 個問題是什麼？",true);
     var ac=el("div","actions");root.appendChild(ac);var out=el("div");root.appendChild(out);
-    var rb=ghost("重新選擇");rb.addEventListener("click",function(){i=0;pick={};show();});
-    var gen=el("button","btn","✨ 產生我的 Agent 設計卡");ac.appendChild(rb);ac.appendChild(gen);
+    var rb=ghost(LANG==="en"?"Start over":"重新選擇");rb.addEventListener("click",function(){i=0;pick={};show();});
+    var gen=el("button","btn",LANG==="en"?"✨ Generate my Agent design card":"✨ 產生我的 Agent 設計卡");ac.appendChild(rb);ac.appendChild(gen);
     gen.addEventListener("click",function(){
-      var card="【Agent 名稱】"+fName.value+"\n\n【描述】"+fDesc.value+"\n\n【指示】\n"+fInst.value+"\n\n【知識來源】"+fKnow.value+"\n\n【開場提示】\n"+fStart.value.split("\n").filter(Boolean).map(function(s){return "• "+s;}).join("\n");
+      var card=(LANG==="en"?"[Agent name]":"【Agent 名稱】")+fName.value+(LANG==="en"?"\n\n[Description]":"\n\n【描述】")+fDesc.value+(LANG==="en"?"\n\n[Instructions]\n":"\n\n【指示】\n")+fInst.value+(LANG==="en"?"\n\n[Knowledge sources]":"\n\n【知識來源】")+fKnow.value+(LANG==="en"?"\n\n[Starter prompts]\n":"\n\n【開場提示】\n")+fStart.value.split("\n").filter(Boolean).map(function(s){return "• "+s;}).join("\n");
       S.designName=fName.value;save();
-      out.innerHTML="";out.appendChild(el("div","qtitle","🎁 你的聖誕 Agent 設計卡"));out.appendChild(el("div","promptbox",esc(card)));
-      out.appendChild(el("div","fb info","下一步：在 Microsoft 365 Copilot 選擇「建立 Agent」，把上面的名稱、描述、指示、知識來源與開場提示貼進去，測試一次後分享給同事。"));
-      var a2=el("div","actions");var cp=el("button","btn green","📋 複製設計卡");cp.addEventListener("click",function(){copy(card,function(){S.tries[21]=true;track("try_agent",21);});});
-      var go=el("a","btn blue","🚀 開啟 Copilot 建立 Agent");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";
-      var later=ghost("先保存設計，之後再建立");later.addEventListener("click",function(){done();});
-      var built=el("button","btn red","🎄 我已經建立好了！");built.addEventListener("click",function(){S.built=true;track("build_agent",21);save();done({headline:"太棒了！你打造了「"+fName.value+"」"});});
+      out.innerHTML="";out.appendChild(el("div","qtitle",LANG==="en"?"🎁 Your holiday Agent design card":"🎁 你的聖誕 Agent 設計卡"));out.appendChild(el("div","promptbox",esc(card)));
+      out.appendChild(el("div","fb info",LANG==="en"?"Next, choose Create Agent in Microsoft 365 Copilot. Add the name, description, instructions, knowledge sources and starter prompts, then test it before sharing.":"下一步：在 Microsoft 365 Copilot 選擇「建立 Agent」，把上面的名稱、描述、指示、知識來源與開場提示貼進去，測試一次後分享給同事。"));
+      var a2=el("div","actions");var cp=el("button","btn green",LANG==="en"?"📋 Copy design card":"📋 複製設計卡");cp.addEventListener("click",function(){copy(card,function(){S.tries[21]=true;track("try_agent",21);});});
+      var go=el("a","btn blue",LANG==="en"?"🚀 Open Copilot to create an Agent":"🚀 開啟 Copilot 建立 Agent");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";
+      var later=ghost(LANG==="en"?"Save the design and build later":"先保存設計，之後再建立");later.addEventListener("click",function(){done();});
+      var built=el("button","btn red",LANG==="en"?"🎄 I've built it!":"🎄 我已經建立好了！");built.addEventListener("click",function(){S.built=true;track("build_agent",21);save();done({headline:LANG==="en"?"Great! You built “"+fName.value+"”.":"太棒了！你打造了「"+fName.value+"」"});});
       a2.appendChild(cp);a2.appendChild(go);a2.appendChild(later);a2.appendChild(built);out.appendChild(a2);
     });
   }
-  if(S.design){root.appendChild(el("div","fb info","你之前的設計：「"+esc(S.design.role)+"」。可以重新設計一次。"));}
-  var st=el("button","btn","開始設計 ✏️");st.style.marginTop="12px";st.addEventListener("click",show);root.appendChild(st);
+  if(S.design){var role=S.design.role,roleIndex=DAYS[20].steps[0].opts.indexOf(role);if(roleIndex<0)roleIndex=DAYS_EN[20].steps[0].opts.indexOf(role);if(roleIndex>=0)role=(LANG==="en"?DAYS_EN:DAYS)[20].steps[0].opts[roleIndex];root.appendChild(el("div","fb info",LANG==="en"?"Previous design: “"+esc(role)+"”. You can start a new one.":"你之前的設計：「"+esc(role)+"」。可以重新設計一次。"));}
+  var st=el("button","btn",LANG==="en"?"Start designing ✏️":"開始設計 ✏️");st.style.marginTop="12px";st.addEventListener("click",show);root.appendChild(st);
 }
 
 /* ---------- 測測你是哪種 Agent ---------- */
 function gPersona(day,root,done){
   var i=0,tally={R:0,A:0,O:0,C:0};
   function show(){root.innerHTML="";var q=day.questions[i];
-    root.appendChild(el("div","qcount","第 "+(i+1)+" / "+day.questions.length+" 題"));
+    root.appendChild(el("div","qcount",LANG==="en"?"Question "+(i+1)+" / "+day.questions.length:"第 "+(i+1)+" / "+day.questions.length+" 題"));
     root.appendChild(el("div","qtitle",esc(q.q)));
     var box=el("div","opts cols2");root.appendChild(box);
     q.o.forEach(function(o){var b=el("button","opt",esc(o[0]));box.appendChild(b);b.addEventListener("click",function(){tally[o[1]]++;if(i<day.questions.length-1){i++;show();}else{
       var best=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];var r=day.results[best];S.persona={k:best,i:r.i,n:r.n};save();
-      done({reward:{i:r.i,n:r.n},headline:"你是「"+r.n+"」Agent！",sub:esc(r.d)});}});});}
+      done({reward:{i:r.i,n:r.n},headline:LANG==="en"?"You're the "+r.n+"!":"你是「"+r.n+"」Agent！",sub:esc(r.d)});}});});}
   show();
 }
 
@@ -1106,15 +1247,15 @@ function gPersona(day,root,done){
 
 /* ---------- 第 1 關：辦公桌 ---------- */
 function gDesk(day,root,done){
-  root.appendChild(el("div","speech","🎄 歡迎來到 Agent 聖誕節！先來點好玩的暖身：看看 Copilot 有多了解你。複製下面的 Prompt，貼到 Copilot 試試看！"));
+  root.appendChild(el("div","speech",LANG==="en"?"🎄 Welcome to the Agent Christmas challenge! Let's warm up by seeing how well Copilot knows you. Copy the prompt below and try it in Copilot!":"🎄 歡迎來到 Agent 聖誕節！先來點好玩的暖身：看看 Copilot 有多了解你。複製下面的 Prompt，貼到 Copilot 試試看！"));
   root.appendChild(el("div","promptbox",esc(day.prompt)));
   var a=el("div","actions");
-  var cp=el("button","btn green","📋 複製 Prompt");cp.addEventListener("click",function(){copy(day.prompt,function(){S.tries[1]=true;track("try_agent",1);});});
-  var go=el("a","btn blue","🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[1]=true;track("try_agent",1);});
+  var cp=el("button","btn green",LANG==="en"?"📋 Copy Prompt":"📋 複製 Prompt");cp.addEventListener("click",function(){copy(day.prompt,function(){S.tries[1]=true;track("try_agent",1);});});
+  var go=el("a","btn blue",LANG==="en"?"🚀 Open Copilot":"🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[1]=true;track("try_agent",1);});
   a.appendChild(cp);a.appendChild(go);root.appendChild(a);
-  root.appendChild(el("div","qtitle","看到圖片了嗎？Copilot 畫的辦公桌像不像你的？"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"Have you seen the image? Does Copilot's desk look like yours?":"看到圖片了嗎？Copilot 畫的辦公桌像不像你的？"));
   var box=el("div","opts");root.appendChild(box);
-  day.reactions.forEach(function(r){var b=el("button","opt",esc(r[0]));box.appendChild(b);b.addEventListener("click",function(){track("desk_reaction_"+r[0].slice(0,2),1);done({headline:"歡迎加入 Agent 聖誕節！你獲得了「歡迎雪花」",sub:esc(r[1]),noTry:true});});});
+  day.reactions.forEach(function(r){var b=el("button","opt",esc(r[0]));box.appendChild(b);b.addEventListener("click",function(){track("desk_reaction_"+r[0].slice(0,2),1);done({headline:LANG==="en"?"Welcome to the Agent Christmas challenge! You earned the Welcome Snowflake.":"歡迎加入 Agent 聖誕節！你獲得了「歡迎雪花」",sub:esc(r[1]),noTry:true});});});
 }
 
 /* ---------- 技能裝備站 ---------- */
@@ -1122,21 +1263,21 @@ function gSkills(day,root,done){
   var i=0,score=0,keys=Object.keys(day.skills);
   function show(){
     root.innerHTML="";var r=day.rounds[i];
-    root.appendChild(el("div","qcount","第 "+(i+1)+" / "+day.rounds.length+" 個任務・答對 "+score));
-    root.appendChild(el("div","speech","🎒 任務："+esc(r.task)));
-    root.appendChild(el("div","qtitle","要幫 Agent 裝上哪些技能卡？（可複選，只選需要的）"));
+    root.appendChild(el("div","qcount",LANG==="en"?"Task "+(i+1)+" / "+day.rounds.length+" · Correct "+score:"第 "+(i+1)+" / "+day.rounds.length+" 個任務・答對 "+score));
+    root.appendChild(el("div","speech",(LANG==="en"?"🎒 Task: ":"🎒 任務：")+esc(r.task)));
+    root.appendChild(el("div","qtitle",LANG==="en"?"Which skill cards does this Agent need? Select all that apply.":"要幫 Agent 裝上哪些技能卡？（可複選，只選需要的）"));
     var box=el("div","opts cols3");root.appendChild(box);var picked={},btns={};
     keys.forEach(function(k){var sk=day.skills[k];var b=el("button","opt",'<span class="ic">'+sk.i+'</span><span class="nm">'+esc(sk.n)+'</span><span class="ch">'+esc(sk.d)+'</span>');btns[k]=b;box.appendChild(b);
       b.addEventListener("click",function(){picked[k]=!picked[k];b.classList.toggle("sel",!!picked[k]);});});
     var fb=el("div");root.appendChild(fb);var ac=el("div","actions");root.appendChild(ac);
-    var chk=el("button","btn","裝備完成，檢查！");ac.appendChild(chk);
+    var chk=el("button","btn",LANG==="en"?"Check my selection":"裝備完成，檢查！");ac.appendChild(chk);
     chk.addEventListener("click",function(){
-      if(!keys.some(function(k){return picked[k];})){fb.className="fb info";fb.textContent="至少要裝上一張技能卡喔！";return;}
+      if(!keys.some(function(k){return picked[k];})){fb.className="fb info";fb.textContent=LANG==="en"?"Select at least one skill card.":"至少要裝上一張技能卡喔！";return;}
       var ok=keys.every(function(k){return !!picked[k]===(r.need.indexOf(k)>=0);});if(ok)score++;
       keys.forEach(function(k){var b=btns[k];b.disabled=true;b.classList.remove("sel");if(r.need.indexOf(k)>=0)b.classList.add("ok");else if(picked[k])b.classList.add("bad");});
-      fb.className="fb "+(ok?"ok":"bad");fb.textContent=(ok?"✅ 裝備正確！":"❌ 差一點！綠色是正確的技能組合。")+r.why;
-      ac.innerHTML="";var last=i===day.rounds.length-1;var nb=el("button","btn",last?"打開禮物 🎁":"下一個任務 →");
-      nb.addEventListener("click",function(){if(last)done({sub:"答對 "+score+" / "+day.rounds.length+" 個任務"});else{i++;show();}});ac.appendChild(nb);
+      fb.className="fb "+(ok?"ok":"bad");fb.textContent=(LANG==="en"?(ok?"✅ Correct! ":"❌ Not quite. The correct skills are green. "):(ok?"✅ 裝備正確！":"❌ 差一點！綠色是正確的技能組合。"))+r.why;
+      ac.innerHTML="";var last=i===day.rounds.length-1;var nb=el("button","btn",LANG==="en"?(last?"Open gift 🎁":"Next task →"):(last?"打開禮物 🎁":"下一個任務 →"));
+      nb.addEventListener("click",function(){if(last)done({sub:LANG==="en"?score+" / "+day.rounds.length+" tasks correct":"答對 "+score+" / "+day.rounds.length+" 個任務"});else{i++;show();}});ac.appendChild(nb);
     });
   }
   show();
@@ -1149,6 +1290,15 @@ function fd(d){return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
 function quarters(sd,ed){var out=[];for(var k=0;k<4;k++){var a=new Date(sd.getFullYear(),sd.getMonth()+3*k,sd.getDate());if(a>ed)break;var b=new Date(sd.getFullYear(),sd.getMonth()+3*(k+1),sd.getDate()-1);if(k===3||b>ed)b=ed;out.push(fd(a)+"–"+fd(b));}return out;}
 function wrappedPrompt(name,label,sd,ed){
   var q=quarters(sd,ed);
+  if(LANG==="en")return name+"'s "+label+" Year in Review Wrapped — "+fd(sd)+" to "+fd(ed)+". Use only information from this period.\n\n"+
+  "Before including a pattern, find at least five examples and provide verbatim quotations. Count only items "+name+" personally wrote or organized. Include someone in the ranking only if they appear in at least three of the four quarters.\n\n"+
+  "Calendar: Review all four quarters ("+q.join(", ")+"). Count meetings organized and highlight moments worth celebrating. Exclude personal medical and family appointments.\n\n"+
+  "Chats: Include catchphrases only if they appear at least five times, with verbatim quotations for each occurrence. Give five examples of common opening lines.\n\n"+
+  "Top collaborators: Use calendar overlap, email, chats and shared work to identify regular collaborators. Include only people who appear in at least three of the four quarters, and provide evidence.\n\n"+
+  "Email subjects: Pick four or five witty or funny examples from Sent Items.\n\n"+
+  "Files: Search OneDrive for unexpectedly poetic, funny or unusually candid filenames. Include only files created or owned by "+name+".\n\n"+
+  "Deliver four or five big-number highlights, three or four catchphrases, five people with supporting evidence, two or three verbatim colleague quotes, and a closing line 🎤\n\n"+
+  "Produce a single self-contained HTML file with embedded CSS and no more than four sections. Leave plenty of whitespace. Design a theme, palette and typography inspired by my work and personality rather than using a generic palette; make the big numbers impactful. Choose fitting emoji: 😭 chaos, 💅 highlights, 💀 catchphrases. Use a playful, conversational Gen Z tone without overdoing slang. Write all content in English.";
   return name+" 的 "+label+" 年度回顧 Wrapped — "+fd(sd)+" 到 "+fd(ed)+"，只使用這段期間的資料。\n\n"+
   "納入任何內容前：每個模式需要 5 個以上的例子，並附上逐字引用。統計只算 "+name+" 親自撰寫或主辦的內容。只有當某人出現在 4 季中的至少 3 季時，才納入排名。\n\n"+
   "行事曆：完整翻完四季（"+q.join("、")+"）。計算主辦的會議數，以及值得慶祝的亮點時刻。不要納入個人醫療或家庭行程。\n\n"+
@@ -1160,56 +1310,57 @@ function wrappedPrompt(name,label,sd,ed){
   "輸出成單一自包含的 HTML 檔，所有 CSS 內嵌，最多 4 個區塊，並保留充足留白。主題、配色與字體請你根據我這一年的工作內容與個性，自行設計一套你覺得最適合我的風格（不要用制式配色）；大數字要夠大、夠有衝擊力。Emoji 要對味——😭 混亂、💅 高光、💀 口頭禪。語氣：Gen Z 風格——輕鬆、有梗、像在跟朋友聊天，可以適度用網路流行語（例如：真的會謝、很可以、好扯、根本神人、主角光環），但不要過頭。所有內容請使用繁體中文。";
 }
 function gWrapped(day,root,done){
-  root.appendChild(el("div","speech","🎤 一年快結束了！用前面學到的 Prompt 技巧，直接在 Copilot 聊天中做一份專屬的年度回顧。填好下面的資訊，就能產生你的 Prompt。"));
+  root.appendChild(el("div","speech",LANG==="en"?"🎤 The year is almost over! Use the prompting techniques you've learned to create a personal year in review in Copilot Chat. Fill in the details below to generate your prompt.":"🎤 一年快結束了！用前面學到的 Prompt 技巧，直接在 Copilot 聊天中做一份專屬的年度回顧。填好下面的資訊，就能產生你的 Prompt。"));
   function field(label,type,val,ph){var f=el("div","field");f.appendChild(el("label",null,label));var inp=document.createElement("input");inp.type=type;inp.value=val;if(ph)inp.placeholder=ph;f.appendChild(inp);root.appendChild(f);return inp;}
-  var fName=field("🙋 你的名字","text",(S.badge&&S.badge.who)||S.wrapName||"","例如：Daniela");
-  var fLabel=field("🏷️ 回顧名稱","text",S.wrapLabel||"2026","例如：2026、FY26");
-  var fS=field("📅 開始日期","date",S.wrapStart||"2026-01-01");
-  var fE=field("📅 結束日期","date",S.wrapEnd||todayISO());
+  var fName=field(LANG==="en"?"🙋 Your name":"🙋 你的名字","text",(S.badge&&S.badge.who)||S.wrapName||"",LANG==="en"?"e.g. Daniela":"例如：Daniela");
+  var fLabel=field(LANG==="en"?"🏷️ Review name":"🏷️ 回顧名稱","text",S.wrapLabel||"2026",LANG==="en"?"e.g. 2026 or FY26":"例如：2026、FY26");
+  var fS=field(LANG==="en"?"📅 Start date":"📅 開始日期","date",S.wrapStart||"2026-01-01");
+  var fE=field(LANG==="en"?"📅 End date":"📅 結束日期","date",S.wrapEnd||todayISO());
   var ac=el("div","actions");root.appendChild(ac);var out=el("div");root.appendChild(out);
-  var gen=el("button","btn","✨ 產生我的年度回顧 Prompt");ac.appendChild(gen);
+  var gen=el("button","btn",LANG==="en"?"✨ Generate my year-in-review prompt":"✨ 產生我的年度回顧 Prompt");ac.appendChild(gen);
   gen.addEventListener("click",function(){
     var sd=pd(fS.value),ed=pd(fE.value);out.innerHTML="";
-    if(!sd||!ed||ed<=sd){out.appendChild(el("div","fb bad","請確認開始與結束日期，結束日期要晚於開始日期。"));return;}
-    var name=fName.value.trim()||"[你的名字]",label=fLabel.value.trim()||"年度";
+    if(!sd||!ed||ed<=sd){out.appendChild(el("div","fb bad",LANG==="en"?"Check the dates: the end date must be after the start date.":"請確認開始與結束日期，結束日期要晚於開始日期。"));return;}
+    var name=fName.value.trim()||(LANG==="en"?"[your name]":"[你的名字]"),label=fLabel.value.trim()||(LANG==="en"?"Year":"年度");
     S.wrapName=fName.value.trim();S.wrapLabel=fLabel.value.trim();S.wrapStart=fS.value;S.wrapEnd=fE.value;save();
     var p=wrappedPrompt(name,label,sd,ed);
-    out.appendChild(el("div","qtitle","🎁 你的年度回顧 Prompt"));
+    out.appendChild(el("div","qtitle",LANG==="en"?"🎁 Your year-in-review prompt":"🎁 你的年度回顧 Prompt"));
     out.appendChild(el("div","promptbox",esc(p)));
-    out.appendChild(el("div","learn","為什麼這個 Prompt 很強？①時間範圍寫死，不會混入其他年份 ②每個結論都要 5 個例子＋逐字引用，減少瞎掰 ③主動排除醫療與家庭行程，保護隱私 ④清楚指定要交出哪些內容與輸出格式，風格則交給 Agent 發揮。"));
+    out.appendChild(el("div","learn",LANG==="en"?"Why does this prompt work? It defines a time period, asks for evidence and direct quotes, excludes sensitive appointments, and specifies the deliverable while leaving room for creative design.":"為什麼這個 Prompt 很強？①時間範圍寫死，不會混入其他年份 ②每個結論都要 5 個例子＋逐字引用，減少瞎掰 ③主動排除醫療與家庭行程，保護隱私 ④清楚指定要交出哪些內容與輸出格式，風格則交給 Agent 發揮。"));
     var a2=el("div","actions");
-    var cp=el("button","btn green","📋 複製 Prompt");cp.addEventListener("click",function(){copy(p,function(){S.tries[23]=true;track("try_agent",23);});});
-    var go=el("a","btn blue","🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[23]=true;track("try_agent",23);});
-    var later=ghost("先收下 Prompt，之後再做");later.addEventListener("click",function(){done({tryIt:{who:"Copilot",p:p}});});
-    var fin=el("button","btn red","🎤 我做好年度回顧了！");fin.addEventListener("click",function(){track("wrapped_done",23);done({headline:"Mic drop！你完成了「"+label+" 年度回顧」",tryIt:{who:"Copilot",intro:"把你的年度回顧分享給最佳拍檔們吧！需要再做一次時，Prompt 在這裡：",p:p}});});
+    var cp=el("button","btn green",LANG==="en"?"📋 Copy Prompt":"📋 複製 Prompt");cp.addEventListener("click",function(){copy(p,function(){S.tries[23]=true;track("try_agent",23);});});
+    var go=el("a","btn blue",LANG==="en"?"🚀 Open Copilot":"🚀 開啟 Copilot");go.href=COPILOT_URL;go.target="_blank";go.rel="noopener";go.addEventListener("click",function(){S.tries[23]=true;track("try_agent",23);});
+    var later=ghost(LANG==="en"?"Save the prompt for later":"先收下 Prompt，之後再做");later.addEventListener("click",function(){done({tryIt:{who:"Copilot",p:p}});});
+    var fin=el("button","btn red",LANG==="en"?"🎤 I've completed my review!":"🎤 我做好年度回顧了！");fin.addEventListener("click",function(){track("wrapped_done",23);done({headline:LANG==="en"?"Mic drop! You completed your "+label+" year in review.":"Mic drop！你完成了「"+label+" 年度回顧」",tryIt:{who:"Copilot",intro:LANG==="en"?"Share your review with your collaborators! Here's the prompt if you'd like to make it again:":"把你的年度回顧分享給最佳拍檔們吧！需要再做一次時，Prompt 在這裡：",p:p}});});
     a2.appendChild(cp);a2.appendChild(go);a2.appendChild(later);a2.appendChild(fin);out.appendChild(a2);
   });
 }
 
 /* ---------- 旅程回顧與徽章 ---------- */
-function tierOf(n){if(n>=20)return {i:"🏆",n:"聖誕 Agent 大師",m:"#f5c451",m2:"#b8862b"};if(n>=12)return {i:"🥈",n:"Agent 探險家",m:"#e3e7ee",m2:"#8d97a8"};return {i:"🥉",n:"Agent 見習生",m:"#f0b98a",m2:"#a0623a"};}
-function medal(b){var m=el("div","medal",'<div class="disc">'+b.i+'</div><div class="ribbonx">'+esc(b.n)+'</div><div class="who">'+esc(b.who||"")+'・完成 '+b.count+' / 23 關</div>');m.firstChild.style.setProperty("--m",b.m);m.firstChild.style.setProperty("--m2",b.m2);return m;}
+function tierOf(n){if(n>=20)return {i:"🏆",n:LANG==="en"?"Christmas Agent Master":"聖誕 Agent 大師",m:"#f5c451",m2:"#b8862b"};if(n>=12)return {i:"🥈",n:LANG==="en"?"Agent Explorer":"Agent 探險家",m:"#e3e7ee",m2:"#8d97a8"};return {i:"🥉",n:LANG==="en"?"Agent Apprentice":"Agent 見習生",m:"#f0b98a",m2:"#a0623a"};}
+function medal(b){var m=el("div","medal",'<div class="disc">'+b.i+'</div><div class="ribbonx">'+esc(tierOf(b.count).n)+'</div><div class="who">'+esc(b.who||"")+(LANG==="en"?" · Completed ":"・完成 ")+b.count+(LANG==="en"?" / 23 challenges":" / 23 關")+'</div>');m.firstChild.style.setProperty("--m",b.m);m.firstChild.style.setProperty("--m2",b.m2);return m;}
 function gRecap(day,root,done){
   var n=Object.keys(S.done).filter(function(k){return +k<=23;}).length;
   var tr=Object.keys(S.tries).length;
-  root.appendChild(el("div","speech","🎄 平安夜到了！來看看這 24 天，你和 Agent 一起走了多遠。"));
+  root.appendChild(el("div","speech",LANG==="en"?"🎄 It's Christmas Eve! Look back at how far you've come with Agents over these 24 days.":"🎄 平安夜到了！來看看這 24 天，你和 Agent 一起走了多遠。"));
   var st=el("div","stats");
-  [[n+" / 23","完成關卡"],[ornCount(),"聖誕樹裝飾"],[tr,"實際試用 Agent"],[S.visits.length,"回訪天數"],[S.persona?S.persona.i+" "+S.persona.n.replace("型",""):"—","你的 Agent 類型"],[S.built?"已建立 ✅":(S.design?"已設計 ✏️":"—"),"你的聖誕 Agent"]].forEach(function(x){st.appendChild(el("div","stat",'<b>'+esc(String(x[0]))+'</b><span>'+x[1]+'</span>'));});
+  var persona=S.persona?rewardOf(22):null;
+  (LANG==="en"?[[n+" / 23","Challenges completed"],[ornCount(),"Tree ornaments"],[tr,"Agent challenges tried"],[S.visits.length,"Visit days"],[persona?persona.i+" "+persona.n:"—","Your Agent type"],[S.built?"Built ✅":(S.design?"Designed ✏️":"—"),"Your holiday Agent"]]:[[n+" / 23","完成關卡"],[ornCount(),"聖誕樹裝飾"],[tr,"實際試用 Agent"],[S.visits.length,"回訪天數"],[persona?persona.i+" "+persona.n.replace("型",""):"—","你的 Agent 類型"],[S.built?"已建立 ✅":(S.design?"已設計 ✏️":"—"),"你的聖誕 Agent"]]).forEach(function(x){st.appendChild(el("div","stat",'<b>'+esc(String(x[0]))+'</b><span>'+x[1]+'</span>'));});
   root.appendChild(st);
   var miss=DAYS.filter(function(x){return x.d<=23&&!S.done[x.d];}).map(function(x){return x.d;});
-  if(miss.length)root.appendChild(el("div","fb info","還沒完成的關卡：第 "+miss.join("、")+" 關。補完後再回來，徽章會升級喔！"));
+  if(miss.length)root.appendChild(el("div","fb info",LANG==="en"?"Challenges not yet completed: "+miss.join(", ")+". Complete more and return to upgrade your badge!":"還沒完成的關卡：第 "+miss.join("、")+" 關。補完後再回來，徽章會升級喔！"));
   var t=tierOf(n);
-  root.appendChild(el("div","qtitle","🏅 你的旅程徽章"));
+  root.appendChild(el("div","qtitle",LANG==="en"?"🏅 Your journey badge":"🏅 你的旅程徽章"));
   var mw=el("div");root.appendChild(mw);
-  var f=el("div","field");f.appendChild(el("label",null,"徽章上的名字"));var inp=document.createElement("input");inp.value=(S.badge&&S.badge.who)||"";inp.placeholder="輸入你的名字";f.appendChild(inp);root.appendChild(f);
-  function draw(){mw.innerHTML="";mw.appendChild(medal({i:t.i,n:t.n,m:t.m,m2:t.m2,who:inp.value||"你的名字",count:n}));}
+  var f=el("div","field");f.appendChild(el("label",null,LANG==="en"?"Name on badge":"徽章上的名字"));var inp=document.createElement("input");inp.value=(S.badge&&S.badge.who)||"";inp.placeholder=LANG==="en"?"Enter your name":"輸入你的名字";f.appendChild(inp);root.appendChild(f);
+  function draw(){mw.innerHTML="";mw.appendChild(medal({i:t.i,n:t.n,m:t.m,m2:t.m2,who:inp.value||(LANG==="en"?"Your name":"你的名字"),count:n}));}
   inp.addEventListener("input",draw);draw();
-  root.appendChild(el("div","hint",'<span style="color:#6b604c">徽章等級：完成 20 關以上「聖誕 Agent 大師」・12 關以上「Agent 探險家」・其他「Agent 見習生」</span>'));
-  var ac=el("div","actions");var go=el("button","btn red","⭐ 領取徽章，點亮樹頂之星");ac.appendChild(go);root.appendChild(ac);
+  root.appendChild(el("div","hint",'<span style="color:#6b604c">'+(LANG==="en"?"Badge levels: 20+ challenges = Christmas Agent Master; 12+ = Agent Explorer; fewer = Agent Apprentice.":"徽章等級：完成 20 關以上「聖誕 Agent 大師」・12 關以上「Agent 探險家」・其他「Agent 見習生」")+'</span>'));
+  var ac=el("div","actions");var go=el("button","btn red",LANG==="en"?"⭐ Claim badge and light the star":"⭐ 領取徽章，點亮樹頂之星");ac.appendChild(go);root.appendChild(ac);
   go.addEventListener("click",function(){
     S.badge={i:t.i,n:t.n,m:t.m,m2:t.m2,who:inp.value,count:n};save();track("badge_claimed",24);
-    var share="🎄 我完成了 Copilot Agents 聖誕倒數日曆！\n獲得徽章：「"+t.n+"」"+t.i+"\n完成 "+n+" / 23 關、實際試用 Agent "+tr+" 次"+(S.persona?"，我是「"+S.persona.n+"」":"")+"。\n明年，讓 Agent 一起幫我們工作吧！";
-    done({reward:{i:t.i,n:t.n},headline:"聖誕快樂！你獲得「"+t.n+"」徽章",sub:"樹頂之星已點亮 ⭐",tryIt:{who:"Teams",intro:"把你的徽章分享給團隊，邀請同事一起闖關！",p:share}});
+    var share=LANG==="en"?"🎄 I completed the Copilot Agents Advent Calendar!\nBadge: "+t.n+" "+t.i+"\nCompleted "+n+" / 23 challenges and tried Agents in "+tr+" challenges"+(persona?"; my Agent type is "+persona.n:"")+".\nLet's keep exploring what Agents can do next year!":"🎄 我完成了 Copilot Agents 聖誕倒數日曆！\n獲得徽章：「"+t.n+"」"+t.i+"\n完成 "+n+" / 23 關、實際試用 Agent "+tr+" 次"+(persona?"，我是「"+persona.n+"」":"")+"。\n明年，讓 Agent 一起幫我們工作吧！";
+    done({reward:{i:t.i,n:t.n},headline:LANG==="en"?"Merry Christmas! You earned the "+t.n+" badge.":"聖誕快樂！你獲得「"+t.n+"」徽章",sub:LANG==="en"?"The tree-top star is lit ⭐":"樹頂之星已點亮 ⭐",tryIt:{who:"Teams",intro:LANG==="en"?"Share your badge with your team and invite colleagues to join!":"把你的徽章分享給團隊，邀請同事一起闖關！",p:share}});
   });
 }
 
@@ -1217,8 +1368,8 @@ function gRecap(day,root,done){
 $("btnToday").addEventListener("click",function(){var td=todayDay();
   if(td){openDay(td);return;}
   if(S.preview){var nd=1;while(nd<24&&S.done[nd])nd++;openDay(nd);return;}
-  if(now()<new Date(YEAR,11,1))toast("🎅 12/1 才開始喔！可以先開啟頁面下方的預覽模式試玩");else toast("🎄 活動已結束，所有關卡都可以隨時重玩！");});
-$("preview").addEventListener("change",function(e){S.preview=e.target.checked;save();renderCal();if(!$("treeView").hidden)renderTree();toast(S.preview?"🔓 預覽模式：24 關全部解鎖":"🔒 已恢復依日期開放");});
+  if(now()<new Date(YEAR,11,1))toast(LANG==="en"?"🎅 The challenge starts Dec 1. Enable organizer preview below to try it now.":"🎅 12/1 才開始喔！可以先開啟頁面下方的預覽模式試玩");else toast(LANG==="en"?"🎄 The event has ended. Replay any challenge at any time!":"🎄 活動已結束，所有關卡都可以隨時重玩！");});
+$("preview").addEventListener("change",function(e){S.preview=e.target.checked;save();renderCal();if(!$("treeView").hidden)renderTree();toast(LANG==="en"?(S.preview?"🔓 Preview: all 24 challenges unlocked":"🔒 Challenges now open by date"):(S.preview?"🔓 預覽模式：24 關全部解鎖":"🔒 已恢復依日期開放"));});
 $("reset").addEventListener("click",function(){if(!confirm(LANG==="en"?"Reset all progress, ornaments, and badges?":"確定要清除所有進度、裝飾與徽章？"))return;var p=S.preview,l=S.language,t=S.theme;S=fresh();S.visits=[todayStr];S.preview=p;S.language=l;S.theme=t;save();renderCal();renderTree();toast(LANG==="en"?"Progress reset":"已重設進度");});
 
 $("languageToggle").addEventListener("click",function(){S.language=LANG==="en"?"zh":"en";setLanguage(S.language);});
