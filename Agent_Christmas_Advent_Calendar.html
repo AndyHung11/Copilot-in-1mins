@@ -59,6 +59,7 @@ h1{font-size:clamp(26px,4.6vw,46px);margin:14px 0 4px;line-height:1.2}
 .tabs{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}
 .tab{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--ink);border-radius:99px;padding:10px 22px;font-size:16px;font-weight:700}
 .tab.on{background:var(--gold);color:#3b2a00;border-color:var(--gold)}
+.tab-today{border-radius:99px;white-space:nowrap}
 .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 16px}
 .phase{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;border-top:4px solid var(--c);font-size:13px;line-height:1.5}
 .phase b{display:block;font-size:15px;color:#fff}
@@ -231,6 +232,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-
 .confetti{position:fixed;z-index:70;top:-20px;font-size:22px;pointer-events:none;animation:fall 3s linear forwards}
 [hidden]{display:none!important}
 @media (max-width:900px){.phases{grid-template-columns:repeat(2,1fr)}.treepage{grid-template-columns:1fr}}
+@media (max-width:420px){.tabs{gap:5px}.tab{padding:9px clamp(6px,2vw,22px);font-size:clamp(11px,3vw,16px)}.tab-today{padding:9px clamp(6px,2vw,18px);font-size:clamp(11px,3vw,15px)}}
 @media (max-width:640px){.cal{gap:5px}.cell .lbl,.cell .flag{display:none}.cell .num{min-width:22px;height:22px;font-size:12px;inset-block-start:3px;inset-inline-start:3px}.cell .stamp{width:18px;height:18px;font-size:11px}.cell .open{font-size:24px}.gift .bow{font-size:14px;inset-block-start:-9px}.opts.cols3{grid-template-columns:1fr}.memgrid{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.calwrap{padding:10px}}
 </style>
 </head>
@@ -258,13 +260,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-
       <span class="pill"><span id="stDoneLabel">已闖關</span> <b id="stDone">0</b> / 24</span>
       <span class="pill"><span id="stOrnLabel">樹上裝飾</span> <b id="stOrn">0</b><span id="stOrnSuffix"> 個</span></span>
       <span class="pill"><span id="stVisitsLabel">回訪天數</span> <b id="stVisits">1</b></span>
-      <button class="btn" id="btnToday">🎁 挑戰今日關卡</button>
     </div>
   </header>
 
   <nav class="tabs">
     <button class="tab on" id="tabCal">📅 闖關日曆</button>
     <button class="tab" id="tabTree">🎄 我的聖誕樹</button>
+    <button class="btn tab-today" id="btnToday">🎁 挑戰今日關卡</button>
   </nav>
 
   <section id="calView">
