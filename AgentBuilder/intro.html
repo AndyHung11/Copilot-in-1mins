@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<!-- LANG-SNIPPET v1 START -->
+<script>window.__LANG_CFG={"cur": "zh-Hant", "fallback": "en", "mode": "inpage", "supported": ["zh-Hant", "zh-Hans", "en"]};</script>
+<script>
+/* Power of Copilot - shared language core (v1)
+ *
+ * ONE source of truth. Injected inline into every entry page by
+ * _tools/inject_lang.py, so each page stays a standalone file.
+ * Never load this with <script src>: the handbooks are distributed as
+ * single files and are opened offline over file://.
+ *
+ * Priority: ?lang= > saved preference > navigator.languages > fallback.
+ * Once the reader picks a language it wins everywhere, including when they
+ * open a link that points at a different language edition.
+ *
+ * Pages declare window.__LANG_CFG before this block:
+ *   cur        current edition of THIS file, normalized ('zh-Hant'|'zh-Hans'|'en')
+ *   mode       'redirect' (separate file per language) | 'inpage' (switches live)
+ *   paths      redirect mode only: normalized code -> relative path
+ *   supported  languages this page actually ships (default: all three)
+ *   fallback   used when nothing matches (default: 'en')
+ *
+ * Exposes window.PocLang = { code, save, normalize, KEY }.
+ */
+(function () {
+  "use strict";
+
+  var KEY = "pocLang";
+  var CODES = ["zh-Hant", "zh-Hans", "en"];
+  // keys written by earlier per-page implementations, newest first - read once
+  // so nobody who already picked a language gets thrown back to detection
+  var LEGACY = [
+    "copilotPortalLang", "powerofcopilot.lang", "poc.lang", "cph-lang",
+    "copilotBuildingLang", "copilotPlaygroundLang", "copilotPlanetLang",
+    "copilotExpoLang", "agentTransitLang", "agent-lang"
+  ];
+  var cfg = window.__LANG_CFG || {};
+  var supported = cfg.supported || CODES;
+  var HOP = "pocLangHop";
+
+  // Accepts every vocabulary in use across the sites plus raw BCP 47 tags:
+  // 'zh'/'cn'/'en', 'zh-cn'/'zh-Hant', 'zh-Hans-CN', 'en-GB'...
+  function normalize(value) {
+    if (!value) return null;
+    var v = String(value).toLowerCase();
+    if (v === "cn") return "zh-Hans";
+    if (v === "zh") return "zh-Hant";
+    if (/^en/.test(v)) return "en";
+    if (/(^|[-_])(hans|cn|sg)(?![a-z])/.test(v)) return "zh-Hans";
+    if (/^zh/.test(v)) return "zh-Hant";
+    return null;
+  }
+
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  function save(value) {
+    var code = normalize(value);
+    if (code) write(KEY, code);
+    return code;
+  }
+
+  // Preference is stored unchanged even when the current page cannot render it;
+  // only the language used for THIS render is downgraded.
+  function toSupported(code) {
+    if (supported.indexOf(code) !== -1) return code;
+    var order = code === "zh-Hans" ? ["zh-Hant", "en"]
+      : code === "zh-Hant" ? ["zh-Hans", "en"]
+      : ["en", "zh-Hant"];
+    for (var i = 0; i < order.length; i++) {
+      if (supported.indexOf(order[i]) !== -1) return order[i];
+    }
+    return supported[0] || "en";
+  }
+
+  function fromQuery() {
+    try {
+      return normalize(new URLSearchParams(location.search).get("lang"));
+    } catch (e) { return null; }
+  }
+
+  function fromLegacy() {
+    for (var i = 0; i < LEGACY.length; i++) {
+      var code = normalize(read(LEGACY[i]));
+      if (code) return code;
+    }
+    return null;
+  }
+
+  function fromBrowser() {
+    var list = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var code = normalize(list[i]);
+      if (code) return code;
+    }
+    return null;
+  }
+
+  function resolve() {
+    var q = fromQuery();
+    if (q) { write(KEY, q); return q; }         // shared links set the preference
+    var saved = normalize(read(KEY));
+    if (saved) return saved;
+    var legacy = fromLegacy();
+    if (legacy) { write(KEY, legacy); return legacy; }
+    return fromBrowser() || normalize(cfg.fallback) || "en";
+  }
+
+  var wanted = resolve();
+  var code = toSupported(wanted);
+
+  // ---- redirect editions (Basic / Pro) ----
+  // Each hop lands on a page whose cur === code, so this settles after one
+  // move; the marker only guards against a broken paths table.
+  if (cfg.mode === "redirect" && cfg.cur && code !== cfg.cur) {
+    var target = cfg.paths && cfg.paths[code];
+    var hopped = null;
+    try { hopped = sessionStorage.getItem(HOP); } catch (e) {}
+    if (target && hopped !== code) {
+      try { sessionStorage.setItem(HOP, code); } catch (e) {}
+      var qs;
+      try {
+        qs = new URLSearchParams(location.search);
+        qs.delete("lang");
+        qs = qs.toString();
+      } catch (e) { qs = ""; }
+      location.replace(target + (qs ? "?" + qs : "") + location.hash);
+      return;
+    }
+  }
+  try {
+    if (cfg.mode !== "redirect" || code === cfg.cur) sessionStorage.removeItem(HOP);
+  } catch (e) {}
+
+  // Detection is deliberately NOT persisted: only an explicit pick (a click or
+  // ?lang=) is stored, so readers who never choose keep following the browser.
+  window.PocLang = { code: code, save: save, normalize: normalize, KEY: KEY };
+
+  // Language buttons that are plain links (the redirect editions) must record
+  // the choice before navigating, otherwise the new page bounces straight back.
+  var TEXT = { "\u7e41": "zh-Hant", "\u7b80": "zh-Hans", "EN": "en" };
+  document.addEventListener("click", function (event) {
+    var el = event.target && event.target.closest
+      ? event.target.closest("a[href], button")
+      : null;
+    if (!el) return;
+    var picked = normalize(el.getAttribute("data-poc-lang") || el.getAttribute("data-lang"));
+    if (!picked && el.closest(".lang-toggle, .langtoggle, .lang-switch, #langSeg")) {
+      picked = TEXT[(el.textContent || "").trim().toUpperCase()]
+        || TEXT[(el.textContent || "").trim()];
+    }
+    if (picked) save(picked);
+  }, true);
+})();
+</script>
+<!-- LANG-SNIPPET v1 END -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="由淺入深認識 Agent、適用場景與建立方式。">
+<link rel="icon" type="image/png" href="../copilot-logo.png">
+<link rel="canonical" href="https://andyhung11.github.io/Copilot-in-1mins/AgentBuilder/intro.html">
+<title>Agent 入門｜Power of Copilot</title>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #6d28d9;
+  --cp-accent-hover: #5b21b6;
+  --cp-accent-soft: rgba(109, 40, 217, 0.09);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #005fa8;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(109, 40, 217, 0.14);
+  --cp-brand-purple: #7c3aed;
+  --cp-brand-blue: #0078d4;
+  --cp-gradient: linear-gradient(105deg, var(--cp-brand-purple), var(--cp-brand-blue));
+  --cp-gradient-soft: linear-gradient(135deg, var(--cp-accent-soft), var(--cp-highlight), color-mix(in srgb, var(--cp-link) 10%, var(--cp-surface)));
+  --wash-a: var(--cp-accent-soft);
+  --wash-b: color-mix(in srgb, var(--cp-link) 13%, transparent);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #b8b8b8;
+  --cp-text-soft: #b8b8b8;
+  --cp-accent: #c4b5fd;
+  --cp-accent-hover: #ddd6fe;
+  --cp-accent-soft: rgba(167, 139, 250, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #75bdff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0);
+  --cp-highlight: rgba(167, 139, 250, 0.18);
+  --cp-brand-purple: #a78bfa;
+  --cp-brand-blue: var(--cp-link);
+  --wash-a: rgba(167, 139, 250, 0.04);
+  --wash-b: color-mix(in srgb, var(--cp-link) 3%, transparent);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+body { margin: 0; background: radial-gradient(circle at 12% 8%, var(--wash-a), transparent 34%), radial-gradient(circle at 88% 14%, var(--wash-b), transparent 32%), linear-gradient(var(--cp-sheen), var(--cp-sheen)), var(--cp-bg); color: var(--cp-text); font: 15px/1.6 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+html[lang="zh-Hans"] body { font-family: "Segoe UI", "Microsoft YaHei", "微软雅黑", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+::selection { background: var(--cp-highlight); }
+a { color: var(--cp-link); text-underline-offset: .2em; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+.shell { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.topbar { position: sticky; top: 0; z-index: 5; background: var(--cp-overlay); border-bottom: 1px solid var(--cp-border); backdrop-filter: blur(18px); }
+.topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--cp-gradient); }
+.top-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { color: var(--cp-text); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 12px; white-space: nowrap; line-height: 1.25; }
+.brand img { width: 38px; height: 38px; }
+.brand-sub { display: block; margin-top: 2px; color: var(--cp-text-muted); font-size: 12px; font-weight: 400; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.langs { height: 36px; display: flex; align-items: center; border: 1px solid var(--cp-border); border-radius: 10px; padding: 3px; background: var(--cp-surface); }
+.langs button, .theme { border: 0; border-radius: 7px; color: var(--cp-text); background: transparent; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+.langs button[aria-pressed="true"] { background: var(--cp-accent); color: var(--cp-accent-fg); }
+.theme { height: 36px; min-width: 96px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); }
+.hero { padding: 52px 0 48px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.hero > * { min-width: 0; }
+h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.16; letter-spacing: -.01em; margin: 0 0 12px; text-wrap: balance; background: var(--cp-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.25; margin: 0 0 8px; }
+h3 { font-size: 16px; font-weight: 800; line-height: 1.35; margin: 0 0 8px; }
+p { margin: 0 0 14px; }
+.lead { font-size: clamp(16px, 1.6vw, 18px); color: var(--cp-text-muted); max-width: 64ch; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.button { min-height: 42px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid var(--cp-border); border-radius: 10px; color: var(--cp-text); text-decoration: none; font-weight: 700; background: var(--cp-surface); }
+.button.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+.button:hover { border-color: var(--cp-border-strong); background: var(--cp-surface-soft); }
+.button.primary:hover { color: var(--cp-accent-fg); background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+.diagram { border: 1px solid var(--cp-border); border-radius: 22px; background: var(--cp-surface); padding: 24px; box-shadow: var(--cp-shadow); }
+.diagram-title { font-weight: 800; margin-bottom: 14px; }
+.diagram-line { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; }
+.diagram-line span { text-align: center; padding: 12px 5px; background: var(--cp-gradient-soft); border-radius: 10px; font-weight: 700; }
+.diagram-line b { color: var(--cp-accent); }
+.diagram p { color: var(--cp-text-muted); font-size: .9rem; margin: 14px 0 0; }
+.block { padding: 48px 0 12px; }
+.section-lead { color: var(--cp-text-muted); max-width: 72ch; margin-bottom: 25px; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.quick-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; background: var(--cp-surface); border: 2px solid var(--card-color); border-radius: 12px; box-shadow: 0 4px 14px color-mix(in srgb, var(--card-color) 13%, transparent); color: var(--cp-text); text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.quick-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--card-color) 20%, transparent); }
+.quick-card strong { font-size: 16px; font-weight: 800; line-height: 1.35; }
+.quick-card span { color: var(--cp-text-muted); }
+.quick-card .quick-action { margin-top: auto; padding-top: 6px; color: var(--cp-accent); font-weight: 700; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px; padding: 20px; box-shadow: var(--card-shadow); }
+#what .panel:nth-child(2) { border-color: color-mix(in srgb, var(--cp-accent) 45%, var(--cp-border)); background: linear-gradient(145deg, var(--cp-accent-soft), var(--cp-surface) 75%); }
+.panel p:last-child { margin-bottom: 0; }
+.label { color: var(--cp-accent); font-weight: 800; font-size: .88rem; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.step { padding: 18px; background: var(--cp-surface); border: 2px solid var(--cp-border); border-radius: 12px; box-shadow: var(--card-shadow); }
+.step h3 { color: var(--cp-text); }
+.value-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.value-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; gap: 12px; padding: 20px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px; box-shadow: var(--card-shadow); }
+.value-item svg { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: var(--cp-gradient-soft); fill: none; stroke: var(--cp-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.value-item h3 { margin: 1px 0 8px; }
+.value-item p { margin: 0; color: var(--cp-text-muted); }
+.type-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.type-heading .card-icon { flex: 0 0 44px; margin: 0; }
+.type-heading h4 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
+.type-axis { margin: 0 0 14px; font-size: 18px; }
+.type-architecture { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--cp-border); }
+.type-architecture > p { margin: -4px 0 16px; color: var(--cp-text-muted); }
+#types .flow .step { border-color: var(--card-color); box-shadow: 0 4px 14px color-mix(in srgb, var(--card-color) 13%, transparent); }
+.type-architecture .step { border-color: color-mix(in srgb, var(--cp-accent) 35%, var(--cp-border)); }
+.quick-card:nth-child(3n+1), #types .flow .step:nth-child(3n+1) { --card-color: #168357; }
+.quick-card:nth-child(3n+2), #types .flow .step:nth-child(3n+2) { --card-color: #0078d4; }
+.quick-card:nth-child(3n+3), #types .flow .step:nth-child(3n+3) { --card-color: #c21873; }
+html[data-theme="dark"] :is(.quick-card, #types .flow .step):nth-child(3n+1) { --card-color: #54bf91; }
+html[data-theme="dark"] :is(.quick-card, #types .flow .step):nth-child(3n+2) { --card-color: #75bdff; }
+html[data-theme="dark"] :is(.quick-card, #types .flow .step):nth-child(3n+3) { --card-color: #ee83bc; }
+.card-icon { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 10px; border: 1px solid var(--cp-border); border-radius: 12px; background: var(--cp-gradient-soft); color: var(--cp-accent); }
+.quick-card .card-icon { margin-bottom: 2px; color: var(--cp-accent); }
+.card-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.step p { margin-bottom: 0; }
+.step p, .panel p, .case p { color: var(--cp-text-muted); }
+.note { padding: 18px 20px; background: var(--cp-accent-soft); border-radius: 10px; margin-top: 20px; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.case { padding: 20px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px; box-shadow: var(--card-shadow); }
+.case svg { width: 26px; height: 26px; margin-bottom: 12px; fill: none; stroke: var(--cp-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.case p { margin: 0; }
+html[data-theme="dark"] :is(.lead, .section-lead, .diagram p, .step p, .panel p, .case p, .route-panel p, .quick-card span:not(.quick-action):not(.card-icon)) { color: var(--cp-text-soft); }
+.route-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.route-choice { min-width: 0; padding: 15px; background: var(--cp-surface); border: 2px solid color-mix(in srgb, var(--route-color) 60%, var(--cp-border)); border-radius: 12px; color: var(--cp-text); text-align: left; box-shadow: 0 4px 14px color-mix(in srgb, var(--route-color) 12%, transparent); }
+.route-choice[data-route="prebuilt"] { --route-color: #08745d; }
+.route-choice[data-route="builder"] { --route-color: #6d28d9; }
+.route-choice[data-route="studio"] { --route-color: #005fa8; }
+.route-choice[data-route="code"] { --route-color: #9d3566; }
+html[data-theme="dark"] .route-choice[data-route="prebuilt"] { --route-color: #6ad8bb; }
+html[data-theme="dark"] .route-choice[data-route="builder"] { --route-color: #c4b5fd; }
+html[data-theme="dark"] .route-choice[data-route="studio"] { --route-color: #75bdff; }
+html[data-theme="dark"] .route-choice[data-route="code"] { --route-color: #f3a5cc; }
+.route-choice:hover { border-color: var(--route-color); }
+.route-choice[aria-pressed="true"] { border-color: var(--route-color); background: linear-gradient(145deg, color-mix(in srgb, var(--route-color) 13%, var(--cp-surface)), var(--cp-surface) 90%); box-shadow: 0 4px 18px color-mix(in srgb, var(--route-color) 25%, transparent); }
+.route-choice strong { display: block; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.route-choice span { display: block; margin-top: 6px; color: var(--cp-text-muted); font-size: 13px; }
+.route-choice .route-heading { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--cp-text); }
+.route-heading svg { flex: 0 0 25px; width: 25px; height: 25px; fill: none; stroke: var(--route-color); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.route-choice .route-level { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--route-color) 12%, var(--cp-surface)); color: var(--route-color); font-weight: 700; }
+.route-choice .route-dots { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: middle; }
+.route-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--cp-border-strong); }
+.route-dots[data-level="1"] i:nth-child(-n+1), .route-dots[data-level="2"] i:nth-child(-n+2), .route-dots[data-level="3"] i { background: var(--route-color); }
+.route-panels { display: grid; margin-top: 12px; }
+.route-panel { grid-area: 1 / 1; padding: 18px 20px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px; }
+.route-panel[aria-hidden="true"] { visibility: hidden; }
+.route-panel h3 { margin-bottom: 6px; color: var(--cp-accent); }
+.route-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 14px 0 0; }
+.route-facts div { min-width: 0; }
+.route-facts dt { color: var(--cp-text); font-weight: 700; }
+.route-facts dd { margin: 3px 0 0; color: var(--cp-text-muted); }
+.route-link, .context-link { display: inline-block; margin-top: 12px; font-weight: 700; }
+html[data-theme="dark"] .route-facts dd { color: var(--cp-text-soft); }
+.route-update { margin: 14px 0 0; color: var(--cp-text-muted); font-size: .92rem; }
+.source-list { padding-left: 20px; }
+.source-list li { margin: 7px 0; }
+footer { border-top: 1px solid var(--cp-border); padding: 28px 0 48px; }
+@media (max-width: 720px) {
+  .shell { width: min(100% - 28px, 1120px); }
+  .brand img { width: 30px; height: 30px; }
+  .brand { font-size: .85rem; }
+  .brand-sub { font-size: 11px; }
+  .theme { min-width: 0; }
+  .langs button, .theme { padding: 5px 7px; }
+  .hero { grid-template-columns: 1fr; gap: 24px; padding: 48px 0; }
+  .block { padding: 42px 0; }
+  .compare, .flow, .cases, .quick-grid { grid-template-columns: 1fr; }
+  .value-list { grid-template-columns: 1fr; }
+  .route-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route-facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .brand { gap: 6px; }
+  .controls { gap: 4px; }
+  .langs button, .theme { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .quick-card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="shell top-inner">
+  <a class="brand" href="../portal.html"><img src="../copilot-logo.png" alt=""><span>Power of Copilot<span class="brand-sub" data-t="brandSub"></span></span></a>
+  <div class="controls"><div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="zh-Hant">繁</button><button type="button" data-lang="zh-Hans">简</button><button type="button" data-lang="en">EN</button>
+  </div><button class="theme" id="theme" type="button">☾</button></div>
+</div></header>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="icon-repeat" viewBox="0 0 24 24"><path d="M4 9a7 7 0 0 1 12-3l2 2M18 4v4h-4M20 15a7 7 0 0 1-12 3l-2-2M6 20v-4h4"/></symbol>
+  <symbol id="icon-connect" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/><path d="M9 7h3v10h3M12 12h6"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6M10 7v6"/></symbol>
+  <symbol id="icon-task" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 10 2 2 5-5M8 16h8"/></symbol>
+  <symbol id="icon-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2M4 4v4h4"/></symbol>
+  <symbol id="icon-ready" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="m9 12 2 2 4-4M8 3v2M16 3v2"/></symbol>
+  <symbol id="icon-build" viewBox="0 0 24 24"><path d="m5 19 10-10 3 3-10 10-3-3ZM14 10l3 3M5 5v4M3 7h4M19 3v4M17 5h4"/></symbol>
+  <symbol id="icon-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h3a3 3 0 0 1 3 3v3M15 12l-2-2M15 12l2-2M9 18H6a3 3 0 0 1-3-3v-3"/></symbol>
+  <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+</svg>
+<main>
+<section class="shell hero">
+  <div><h1 data-t="hero"></h1><p class="lead" data-t="intro"></p>
+    <div class="cta"><a class="button primary" href="#what" data-t="start"></a><a class="button" href="#choose" data-t="chooseLink"></a></div>
+  </div>
+  <div class="diagram"><div class="diagram-title" data-t="diagramTitle"></div>
+    <div class="diagram-line"><span data-t="goal"></span><b aria-hidden="true">→</b><span data-t="context"></span><b aria-hidden="true">→</b><span data-t="result"></span></div>
+    <p data-t="diagramNote"></p>
+  </div>
+</section>
+<section class="shell block" aria-labelledby="quick-heading">
+  <h2 id="quick-heading" data-t="quickTitle"></h2>
+  <p class="section-lead" data-t="quickLead"></p>
+  <div class="quick-grid">
+    <a class="quick-card" href="#what"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-chat"></use></svg></span><strong data-t="quick1"></strong><span data-t="quick1b"></span><span class="quick-action" data-t="quick1a"></span></a>
+    <a class="quick-card" href="#why"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-repeat"></use></svg></span><strong data-t="quick2"></strong><span data-t="quick2b"></span><span class="quick-action" data-t="quick2a"></span></a>
+    <a class="quick-card" href="#choose"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-connect"></use></svg></span><strong data-t="quick3"></strong><span data-t="quick3b"></span><span class="quick-action" data-t="quick3a"></span></a>
+  </div>
+</section>
+<section class="shell block" id="what">
+  <h2 data-t="whatTitle"></h2><p class="section-lead" data-t="whatLead"></p>
+  <div class="compare"><div class="panel"><div class="label" data-t="chatLabel"></div><h3 data-t="chatTitle"></h3><p data-t="chatBody"></p></div>
+  <div class="panel"><div class="label" data-t="agentLabel"></div><h3 data-t="agentTitle"></h3><p data-t="agentBody"></p></div></div>
+  <p class="note" data-t="limits"></p>
+</section>
+<section class="shell block" id="why">
+  <h2 data-t="whyTitle"></h2><p class="section-lead" data-t="whyLead"></p>
+  <div class="value-list">
+    <div class="value-item"><svg aria-hidden="true"><use href="#icon-repeat"></use></svg><div><h3 data-t="why1"></h3><p data-t="why1b"></p></div></div>
+    <div class="value-item"><svg aria-hidden="true"><use href="#icon-search"></use></svg><div><h3 data-t="why2"></h3><p data-t="why2b"></p><a class="context-link" href="knowledge.html" data-t="nextKnowledge"></a></div></div>
+    <div class="value-item"><svg aria-hidden="true"><use href="#icon-connect"></use></svg><div><h3 data-t="why3"></h3><p data-t="why3b"></p></div></div>
+  </div>
+</section>
+<section class="shell block" id="types">
+  <h2 data-t="typesTitle"></h2><p class="section-lead" data-t="typesLead"></p>
+  <h3 class="type-axis" data-t="capabilityAxis"></h3>
+  <div class="flow"><div class="step"><div class="type-heading"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-search"></use></svg></span><h4 data-t="type1"></h4></div><p data-t="type1b"></p></div><div class="step"><div class="type-heading"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-task"></use></svg></span><h4 data-t="type2"></h4></div><p data-t="type2b"></p></div><div class="step"><div class="type-heading"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-auto"></use></svg></span><h4 data-t="type3"></h4></div><p data-t="type3b"></p></div></div>
+  <div class="type-architecture">
+    <h3 class="type-axis" data-t="architectureAxis"></h3><p data-t="typeNote"></p>
+    <div class="compare"><div class="step"><div class="type-heading"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-connect"></use></svg></span><h4 data-t="arch1"></h4></div><p data-t="arch1b"></p></div><div class="step"><div class="type-heading"><span class="card-icon" aria-hidden="true"><svg><use href="#icon-flow"></use></svg></span><h4 data-t="arch2"></h4></div><p data-t="arch2b"></p></div></div>
+  </div>
+</section>
+<section class="shell block" id="choose">
+  <h2 data-t="chooseTitle"></h2><p class="section-lead" data-t="chooseLead"></p>
+  <div class="route-choices" role="group" data-route-label>
+    <button class="route-choice" type="button" data-route="prebuilt" aria-pressed="false" aria-controls="route-prebuilt"><span class="route-heading"><svg aria-hidden="true"><use href="#icon-ready"></use></svg><strong data-t="route1"></strong></span><span class="route-level" data-t="route1short"></span><span data-t="route1tool"></span></button>
+    <button class="route-choice" type="button" data-route="builder" aria-pressed="true" aria-controls="route-builder"><span class="route-heading"><svg aria-hidden="true"><use href="#icon-build"></use></svg><strong>Agent Builder</strong></span><span class="route-level" data-t="route2short"></span><span class="route-dots" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="route2tool"></span></button>
+    <button class="route-choice" type="button" data-route="studio" aria-pressed="false" aria-controls="route-studio"><span class="route-heading"><svg aria-hidden="true"><use href="#icon-flow"></use></svg><strong>Copilot Studio</strong></span><span class="route-level" data-t="route3short"></span><span class="route-dots" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="route3tool"></span></button>
+    <button class="route-choice" type="button" data-route="code" aria-pressed="false" aria-controls="route-code"><span class="route-heading"><svg aria-hidden="true"><use href="#icon-code"></use></svg><strong data-t="route4"></strong></span><span class="route-level" data-t="route4short"></span><span class="route-dots" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="route4tool"></span></button>
+  </div>
+  <div class="route-panels">
+    <div class="route-panel" id="route-prebuilt" data-route-panel="prebuilt" role="region" aria-hidden="true">
+      <h3 data-t="route1"></h3><dl class="route-facts"><div><dt data-t="makerLabel"></dt><dd data-t="route1maker"></dd></div><div><dt data-t="userLabel"></dt><dd data-t="route1user"></dd></div><div><dt data-t="fitLabel"></dt><dd data-t="route1fit"></dd></div></dl>
+      <a class="route-link" href="https://andyhung11.github.io/copilot-agent-building/prebuilt-agent-map/" data-t="nextPrebuilt"></a>
+    </div>
+    <div class="route-panel" id="route-builder" data-route-panel="builder" role="region" aria-hidden="false">
+      <h3>Agent Builder</h3><dl class="route-facts"><div><dt data-t="makerLabel"></dt><dd data-t="route2maker"></dd></div><div><dt data-t="userLabel"></dt><dd data-t="route2user"></dd></div><div><dt data-t="fitLabel"></dt><dd data-t="route2fit"></dd></div></dl>
+      <p class="route-update"><span data-t="sharepointUpdate"></span> <a href="https://learn.microsoft.com/en-us/sharepoint/upgrade-sharepoint-agents" data-t="sharepointUpdateLink"></a></p>
+      <a class="route-link" href="https://andyhung11.github.io/copilot-agent-building/agent-builder/" data-t="nextBuild"></a>
+    </div>
+    <div class="route-panel" id="route-studio" data-route-panel="studio" role="region" aria-hidden="true">
+      <h3>Microsoft Copilot Studio</h3><dl class="route-facts"><div><dt data-t="makerLabel"></dt><dd data-t="route3maker"></dd></div><div><dt data-t="userLabel"></dt><dd data-t="route3user"></dd></div><div><dt data-t="fitLabel"></dt><dd data-t="route3fit"></dd></div></dl>
+    </div>
+    <div class="route-panel" id="route-code" data-route-panel="code" role="region" aria-hidden="true">
+      <h3 data-t="route4"></h3><dl class="route-facts"><div><dt data-t="makerLabel"></dt><dd data-t="route4maker"></dd></div><div><dt data-t="userLabel"></dt><dd data-t="route4user"></dd></div><div><dt data-t="fitLabel"></dt><dd data-t="route4fit"></dd></div></dl>
+    </div>
+  </div>
+</section>
+<section class="shell block" id="scenarios">
+  <h2 data-t="caseTitle"></h2><p class="section-lead" data-t="caseLead"></p>
+  <div class="cases"><div class="case"><svg aria-hidden="true"><use href="#icon-ready"></use></svg><h3 data-t="case1"></h3><p data-t="case1b"></p></div><div class="case"><svg aria-hidden="true"><use href="#icon-search"></use></svg><h3 data-t="case2"></h3><p data-t="case2b"></p></div><div class="case"><svg aria-hidden="true"><use href="#icon-task"></use></svg><h3 data-t="case3"></h3><p data-t="case3b"></p></div></div>
+  <p class="note" data-t="notAlways"></p>
+</section>
+<section class="shell block">
+  <h2 data-t="sources"></h2>
+  <ul class="source-list">
+    <li><a href="https://learn.microsoft.com/en-us/agents/design-guidelines/intro-to-agents">Introduction to agents · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/plugins/agents-overview">Compare declarative and custom engine agents · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/plugins/copilot-studio-experience">Choose between Agent Builder and Copilot Studio · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/executive-strategy">AI agent adoption strategy · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/plugins/choose-plugin-development-tools">Choose development tools · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sharepoint/get-started-sharepoint-agents">Get started with agents in SharePoint · Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/sharepoint/upgrade-sharepoint-agents">Upgrade agents in SharePoint and OneDrive · Microsoft Learn</a></li>
+  </ul>
+</section>
+</main>
+<footer><div class="shell"><a href="../portal.html" data-t="back"></a></div></footer>
+<script>
+const text = {
+  "zh-Hant": {
+    brandSub:"Agent 入門", hero:"認識 Agent，讓 AI 更懂你的工作", intro:"Agent 是為特定任務打造的 AI 助理。從一次提問，到能反覆使用的工作幫手，先了解它能做什麼，再選擇適合的建立方式。",
+    start:"開始認識", chooseLink:"怎麼選擇建立方式", diagramTitle:"從目標到結果", goal:"你的任務", context:"指令與資料", result:"回答或行動", diagramNote:"依設計與權限，Agent 可以回答、提出建議，或透過工具執行行動。",
+    quickTitle:"先看看你需要什麼", quickLead:"從你的工作需求出發，找到適合的起點。",
+    quick1:"只是想問一次？", quick1b:"先用 Copilot Chat 提問，不一定需要建立 Agent。", quick1a:"看看有什麼不同 →",
+    quick2:"同樣的工作一再出現？", quick2b:"把常用的指引與資料整理成可重複使用的助理。", quick2a:"了解為什麼要建立 →",
+    quick3:"需要串接系統或流程？", quick3b:"先釐清需要的動作、整合與管理方式，再選擇工具。", quick3a:"比較建立方式 →",
+    whatTitle:"Agent 是什麼？", whatLead:"你可以把它想成一位有任務、有工作指引的專屬助理：它運用 AI 模型，依照指令及可使用的資料和工具協助完成目標。",
+    chatLabel:"一般 Copilot Chat", chatTitle:"臨時交辦一件事", chatBody:"例如：「依這份文件幫我整理重點。」每次可以依需要提供背景、格式與要求。",
+    agentLabel:"Agent", agentTitle:"把常用的工作方式留下來", agentBody:"例如建立「新人報到助理」，預先設定角色、回答方式及相關資料，讓使用者反覆提問時不必從頭交代。",
+    limits:"Agent 不一定會自主執行，也不是設定後就不會出錯。它能使用什麼資料、是否能採取行動，取決於設定、產品功能與權限。",
+    whyTitle:"為什麼要建立 Agent？", whyLead:"當同一類工作經常重複，或團隊需要一致的協助方式時，可以把經驗整理成大家都能使用的助理。",
+    why1:"少一點重複交代", why1b:"把角色、步驟與輸出格式寫進指令，減少每次重寫提示詞。",
+    why2:"找到相關脈絡", why2b:"讓 Agent 使用適當且有權存取的資料，協助整理與回答特定領域的問題。",
+    why3:"依需求延伸工作", why3b:"需要時，透過支援的工具與流程連接其他系統；敏感或重要行動應由人審核。",
+    typesTitle:"Agent 有哪些種類？", typesLead:"認識 Agent，可以從「能做什麼」和「背後如何運作」兩個角度來看。",
+    capabilityAxis:"看能力：Agent 能做什麼？", architectureAxis:"看架構：Agent 如何運作？",
+    type1:"資訊擷取 · Retrieval", type1b:"根據問題和可用資料提供答案、摘要或建議。例如：新人政策問答。",
+    type2:"任務執行 · Task", type2b:"在使用者要求下，透過支援的工具協助處理任務。例如：整理資訊後建立服務請求。",
+    type3:"自主運作 · Autonomous", type3b:"依產品支援與設定，規劃並執行多步驟工作，必要時升級交由人員處理；事件或排程觸發不代表一定具備自主能力。",
+    typeNote:"能力可以組合，架構也有不同選擇；兩者並非一一對應。實際功能取決於工具、設定與權限。",
+    arch1:"宣告式 Agent", arch1b:"沿用 Microsoft 365 Copilot 的模型與協調機制，設定指令、知識與支援的能力。適合從 Copilot 中的特定工作開始。",
+    arch2:"自訂引擎 Agent", arch2b:"可依方案自訂模型與協調邏輯，適合需要更高彈性、複雜流程或自主行為的情境，也需要更多設計與治理。",
+    caseTitle:"哪些工作適合？", caseLead:"先找出重複出現、需要理解與整理資訊，而且能清楚定義成果和責任人的工作。",
+    case1:"新人報到", case1b:"根據核准的團隊資料回答常見問題，並整理新同事需要完成的事項。",
+    case2:"會議準備", case2b:"依使用者有權存取的專案資料整理進度、待確認問題與會前摘要。",
+    case3:"服務請求", case3b:"協助整理需求；如需跨系統建立或追蹤請求，選用支援連接與流程的方案，並保留必要審核。",
+    notAlways:"不一定要建 Agent：一次性的提問可先用 Copilot Chat；完全固定的規則型工作，傳統流程自動化可能更簡單可靠。",
+    chooseTitle:"怎麼選擇建立方式？", chooseLead:"由簡到難選擇起點，點選比較對象與需求。難度僅供參考，實際取決於情境。",
+    makerLabel:"誰建立", userLabel:"給誰使用", fitLabel:"適合的需求",
+    route1:"現成 Agent", route1short:"不需建立", route1tool:"工具：Microsoft 365 Copilot 等", route1maker:"Microsoft 或合作夥伴提供，無須自行開發。", route1user:"需要現成功能的個人或團隊。", route1fit:"例如研究與分析；功能及使用資格依 Agent 而異。",
+    route2short:"簡單 · 無程式碼", route2tool:"工具：Agent Builder", route2maker:"業務使用者或團隊知識負責人，不需寫程式。", route2user:"自己、團隊或組織內同仁，依分享政策。", route2fit:"設定指令與支援的知識；不支援自建外部服務動作。",
+    sharepointUpdate:"也可從 SharePoint 建立並進入 Agent Builder；舊版 .agent 檔案在 2027 年 3 月底後將停止回應。", sharepointUpdateLink:"了解升級方式 ↗",
+    route3short:"中階 · 低程式碼", route3tool:"工具：Copilot Studio", route3maker:"流程負責人、低程式碼製作者或開發人員。", route3user:"組織內同仁或外部客戶，依支援的發布管道。", route3fit:"系統整合、工作流程與進階治理；功能依所選體驗。",
+    route4:"程式開發", route4short:"進階 · 需寫程式", route4tool:"工具：Work IQ Dev Tools、Microsoft Foundry 等", route4maker:"軟體開發與維運團隊。", route4user:"員工、客戶或其他應用，依部署方式。", route4fit:"宣告式開發可評估 Work IQ Dev Tools；自訂引擎可評估 Microsoft Foundry。",
+    nextBuild:"探索 Agent Builder 藏寶圖 ↗", nextKnowledge:"了解 Agent 知識來源 ↗", nextPrebuilt:"探索現成 Agent ↗", sources:"參考資料", back:"← 返回 Power of Copilot"
+  },
+  "zh-Hans": {
+    brandSub:"认识 Agent", hero:"认识 Agent，让 AI 成为工作搭档", intro:"Agent 是面向特定任务的 AI 助手。先弄清它能帮你做什么，再挑选合适的搭建路径，把常见需求变成可反复使用的能力。",
+    start:"从这里了解", chooseLink:"选择搭建路径", diagramTitle:"让任务走向结果", goal:"工作目标", context:"指令与信息", result:"回答或操作", diagramNote:"具体能回答问题、给出建议还是执行操作，取决于 Agent 的配置与权限。",
+    quickTitle:"先找到你的需求", quickLead:"根据眼前的工作，选一个合适的起点。",
+    quick1:"只想解决一个问题？", quick1b:"先试试 Copilot Chat，不必急着创建 Agent。", quick1a:"看看两者的区别 →",
+    quick2:"类似工作总在重复？", quick2b:"把常用规则和资料沉淀成随时可用的助手。", quick2a:"了解搭建的价值 →",
+    quick3:"需要对接系统或流程？", quick3b:"先确定要执行的操作、集成需求和管理要求，再挑选工具。", quick3a:"查看搭建路径 →",
+    whatTitle:"Agent 到底是什么？", whatLead:"可以把它理解为有明确职责的专用助手：根据设定的指令，结合可访问的信息和工具，利用 AI 模型帮助完成任务。",
+    chatLabel:"普通 Copilot Chat", chatTitle:"随时提出一个问题", chatBody:"比如：“帮我提炼这份文档的要点。”可以针对每次任务补充背景、格式和要求。",
+    agentLabel:"Agent", agentTitle:"把工作方法沉淀下来", agentBody:"例如创建“新人入职助手”，事先定义职责、回答方式和相关内容，团队反复使用时就不必每次重新说明。",
+    limits:"并非所有 Agent 都能自主操作；配置完成也不代表结果永远正确。它能读取哪些内容、能否执行操作，要看产品功能、配置和授权。",
+    whyTitle:"为什么值得搭建？", whyLead:"面对反复出现的需求，或者希望团队采用一致的工作方法时，Agent 能把经验变成可复用的帮助。",
+    why1:"减少重复说明", why1b:"提前写好角色、处理步骤和输出要求，避免每次从头编写提示词。",
+    why2:"结合业务上下文", why2b:"在权限范围内使用相关内容，帮助解答专业领域的问题、梳理信息。",
+    why3:"按需衔接后续工作", why3b:"通过支持的工具与工作流连接其他系统；涉及敏感或重要操作时，应安排人工审核。",
+    typesTitle:"有哪些类型的 Agent？", typesLead:"可以从两个角度认识 Agent：它能完成什么任务，以及背后采用什么架构。",
+    capabilityAxis:"看能力：能帮你做什么？", architectureAxis:"看架构：背后如何运作？",
+    type1:"信息检索 · Retrieval", type1b:"利用可用信息回答问题、生成摘要或提出建议，比如解答入职政策。",
+    type2:"任务执行 · Task", type2b:"根据用户的要求，借助支持的工具处理工作，比如汇总需求后创建服务请求。",
+    type3:"自主运行 · Autonomous", type3b:"在产品支持且完成配置的前提下，规划并执行多步骤任务，必要时转交人工处理；事件或计划触发本身不等于自主运行。",
+    typeNote:"能力可以组合，架构也有不同选择；两者并非一一对应。具体功能还要看工具、配置和权限。",
+    arch1:"声明式 Agent", arch1b:"使用 Microsoft 365 Copilot 提供的模型与编排能力，通过配置指令、知识和受支持的功能实现专门任务。",
+    arch2:"自定义引擎 Agent", arch2b:"根据方案选择模型和编排逻辑，适合需要更高灵活性、复杂流程或自主操作的场景，也需要更多设计和治理。",
+    caseTitle:"哪些场景值得尝试？", caseLead:"优先选择经常发生、需要理解和整理信息，且目标与责任人清楚的工作。",
+    case1:"员工入职", case1b:"基于已批准的团队资料解答常见问题，梳理新员工需要完成的事项。",
+    case2:"会前准备", case2b:"利用用户有权访问的项目内容，整理进展、待确认事项和会议摘要。",
+    case3:"服务请求", case3b:"协助收集并整理需求；如果要跨系统创建或跟踪请求，选择支持连接和工作流的方案，并设置必要审核。",
+    notAlways:"并非所有工作都需要 Agent：临时问题可以先用 Copilot Chat；规则完全固定的任务，传统自动化可能更简单、更可预测。",
+    chooseTitle:"怎样选择搭建方式？", chooseLead:"从易到难找到起点，点选查看创建者、使用者和适用需求。难度仅供参考，具体因场景而异。",
+    makerLabel:"谁来创建", userLabel:"给谁使用", fitLabel:"适合的需求",
+    route1:"现成 Agent", route1short:"无需搭建", route1tool:"工具：Microsoft 365 Copilot 等", route1maker:"由 Microsoft 或合作伙伴提供，无需自行开发。", route1user:"希望直接使用现成功能的个人或团队。", route1fit:"例如研究和分析；功能及使用资格因 Agent 而异。",
+    route2short:"简单 · 无代码", route2tool:"工具：Agent Builder", route2maker:"业务人员或团队知识负责人，无需编写代码。", route2user:"自己、团队或组织内同事，具体取决于共享策略。", route2fit:"配置指令和支持的知识；不支持自行创建外部服务操作。",
+    sharepointUpdate:"也可从 SharePoint 进入 Agent Builder 创建。旧版 .agent 文件将在 2027 年 3 月底之后停止响应。", sharepointUpdateLink:"查看升级指南 ↗",
+    route3short:"中级 · 低代码", route3tool:"工具：Copilot Studio", route3maker:"流程负责人、低代码制作者或开发人员。", route3user:"组织内部同事或外部客户，取决于支持的发布渠道。", route3fit:"系统集成、工作流和高级治理；功能因所选体验而异。",
+    route4:"代码开发", route4short:"进阶 · 编写代码", route4tool:"工具：Work IQ Dev Tools、Microsoft Foundry 等", route4maker:"软件开发与运维团队。", route4user:"员工、客户或其他应用，取决于部署方式。", route4fit:"声明式项目可考虑 Work IQ Dev Tools；自定义引擎可评估 Microsoft Foundry。",
+    nextBuild:"查看 Agent Builder 搭建指南 ↗", nextKnowledge:"了解 Agent 的知识来源 ↗", nextPrebuilt:"浏览现成 Agent ↗", sources:"参考资料", back:"← 返回 Power of Copilot"
+  },
+  "en": {
+    brandSub:"Agent Essentials", hero:"Meet agents: AI that knows the job", intro:"An agent is an AI assistant designed for a particular task. Learn what agents can do, then find the right starting point for a reusable helper.",
+    start:"Start exploring", chooseLink:"Choose a building path", diagramTitle:"From goal to outcome", goal:"Your task", context:"Instructions & context", result:"Answer or action", diagramNote:"Depending on its design and permissions, an agent can answer, recommend, or use tools to act.",
+    quickTitle:"Start with what you need", quickLead:"Choose a starting point based on the work in front of you.",
+    quick1:"A one-off question?", quick1b:"Try Copilot Chat first; you may not need to build an agent.", quick1a:"See the difference →",
+    quick2:"A task you repeat?", quick2b:"Turn your usual instructions and information into a reusable assistant.", quick2a:"See why agents help →",
+    quick3:"A workflow across systems?", quick3b:"Identify the actions, integrations and controls you need before choosing a tool.", quick3a:"Compare building paths →",
+    whatTitle:"What is an agent?", whatLead:"Think of an agent as a specialist with a job and a set of instructions. It uses AI models, available information and tools to help achieve a goal.",
+    chatLabel:"Copilot Chat", chatTitle:"Ask for one thing", chatBody:"For example: “Summarize this document.” Supply the context, format and requirements as needed for each request.",
+    agentLabel:"Agent", agentTitle:"Save a way of working", agentBody:"Create an onboarding assistant with a defined role, response style and relevant information so people can return without starting from scratch.",
+    limits:"Not every agent acts autonomously, and agents can make mistakes. Available information and actions depend on product capabilities, configuration and permissions.",
+    whyTitle:"Why build an agent?", whyLead:"When a task repeats or a team needs a consistent way to get help, an agent can turn shared practices into a reusable assistant.",
+    why1:"Explain less each time", why1b:"Set the role, steps and output format once instead of rewriting the same prompt.",
+    why2:"Bring relevant context", why2b:"Use appropriate information within existing access permissions to answer and synthesize domain-specific questions.",
+    why3:"Extend the workflow", why3b:"When needed, use supported tools and workflows to connect systems. Keep people in control of sensitive or consequential actions.",
+    typesTitle:"What kinds of agents are there?", typesLead:"Explore agents from two perspectives: what they can do and how they work behind the scenes.",
+    capabilityAxis:"Capabilities: what can an agent do?", architectureAxis:"Architecture: how does it work?",
+    type1:"Retrieval", type1b:"Use available information to answer, summarize or recommend—for example, an onboarding policy assistant.",
+    type2:"Task", type2b:"Use supported tools at a person's request, such as gathering details and creating a service request.",
+    type3:"Autonomous", type3b:"Where supported and configured, plan and carry out multi-step work and escalate when needed. A trigger or schedule alone does not imply autonomy.",
+    typeNote:"Capabilities can be combined, and architectures offer different choices; they do not map one-to-one. Features depend on the tool, configuration and permissions.",
+    arch1:"Declarative agent", arch1b:"Uses Microsoft 365 Copilot's models and orchestration with configured instructions, knowledge and supported capabilities for a focused task.",
+    arch2:"Custom engine agent", arch2b:"Can use custom models and orchestration, depending on the solution. It suits greater flexibility, complex workflows or autonomy, with more design and governance responsibility.",
+    caseTitle:"Where could an agent help?", caseLead:"Start with recurring work that needs information to be interpreted and has a clear outcome and owner.",
+    case1:"Employee onboarding", case1b:"Answer common questions from approved team material and organize a new colleague's next steps.",
+    case2:"Meeting preparation", case2b:"Use project information the user can access to summarize progress and prepare open questions.",
+    case3:"Service requests", case3b:"Help collect the details. For creating or tracking requests across systems, choose a solution with the right integrations and approval controls.",
+    notAlways:"An agent isn't always necessary. Use Copilot Chat for a one-off question; predictable, fixed-rule tasks may be simpler with conventional automation.",
+    chooseTitle:"How should you build?", chooseLead:"Start with the simplest fit, then compare makers, users and needs. Difficulty varies by scenario.",
+    makerLabel:"Who builds it", userLabel:"Who uses it", fitLabel:"Best for",
+    route1:"Prebuilt agent", route1short:"No building needed", route1tool:"Tool: Microsoft 365 Copilot, etc.", route1maker:"Provided by Microsoft or partners; no building required.", route1user:"Individuals or teams needing an existing capability.", route1fit:"For example, research or analysis; features and eligibility vary.",
+    route2short:"Simple · No code", route2tool:"Tool: Agent Builder", route2maker:"Business users or team knowledge owners, without code.", route2user:"Yourself, your team or colleagues across the organization, subject to policy.", route2fit:"Instructions and supported knowledge; authoring external-service actions isn't supported.",
+    sharepointUpdate:"You can also start in SharePoint and build with Agent Builder. Legacy .agent files will stop responding after March 2027.", sharepointUpdateLink:"See upgrade guidance ↗",
+    route3short:"Intermediate · Low code", route3tool:"Tool: Copilot Studio", route3maker:"Process owners, low-code makers or developers.", route3user:"Employees or external customers, depending on supported channels.", route3fit:"Integrations, workflows and advanced governance; features depend on the experience.",
+    route4:"Pro-code development", route4short:"Advanced · Coding", route4tool:"Tools: Work IQ Dev Tools, Microsoft Foundry, etc.", route4maker:"Software development and operations teams.", route4user:"Employees, customers or other applications, depending on deployment.", route4fit:"Consider Work IQ Dev Tools for supported declarative projects or Microsoft Foundry for custom engines.",
+    nextBuild:"Explore the Agent Builder guide ↗", nextKnowledge:"Explore agent knowledge ↗", nextPrebuilt:"Explore prebuilt agents ↗", sources:"Sources", back:"← Back to Power of Copilot"
+  }
+};
+let lang = window.PocLang ? window.PocLang.code : "zh-Hant";
+const root = document.documentElement;
+const themeButton = document.getElementById("theme");
+function render() {
+  const t = text[lang] || text.en;
+  root.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  document.querySelector("[data-route-label]").setAttribute("aria-label", t.chooseTitle);
+  document.querySelectorAll("[data-route-panel]").forEach(el => el.setAttribute("aria-label", el.querySelector("h3").textContent));
+  document.querySelectorAll("[data-lang]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.lang === lang)));
+  document.title = t.hero + " | Power of Copilot";
+  const dark = root.dataset.theme === "dark";
+  const labels = { "zh-Hant": ["切換為淺色主題", "切換為深色主題"], "zh-Hans": ["切换浅色主题", "切换深色主题"], en: ["Switch to light theme", "Switch to dark theme"] };
+  const shortLabels = { "zh-Hant": ["☀ 淺色模式", "☾ 深色模式"], "zh-Hans": ["☀ 浅色模式", "☾ 深色模式"], en: ["☀ Light mode", "☾ Dark mode"] };
+  themeButton.textContent = shortLabels[lang][dark ? 0 : 1];
+  themeButton.setAttribute("aria-label", labels[lang][dark ? 0 : 1]);
+}
+document.querySelectorAll("[data-route]").forEach(button => button.addEventListener("click", () => {
+  const selected = button.dataset.route;
+  document.querySelectorAll("[data-route]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.route === selected)));
+  document.querySelectorAll("[data-route-panel]").forEach(el => el.setAttribute("aria-hidden", String(el.dataset.routePanel !== selected)));
+}));
+document.querySelectorAll("[data-lang]").forEach(el => el.addEventListener("click", () => {
+  lang = el.dataset.lang;
+  if (window.PocLang) window.PocLang.save(lang);
+  render();
+}));
+try {
+  const savedTheme = localStorage.getItem("copilotPortalTheme");
+  if (!new URLSearchParams(location.search).has("scoutTheme") && (savedTheme === "light" || savedTheme === "dark")) root.dataset.theme = savedTheme;
+} catch (_) {}
+themeButton.addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("copilotPortalTheme", root.dataset.theme); } catch (_) {}
+  render();
+});
+render();
+</script>
+</body>
+</html>
