@@ -1,2 +1,3 @@
 User-agent: *
-Disallow: /
+Allow: /
+Sitemap: https://andyhung11.github.io/Copilot-in-1mins/sitemap.xml

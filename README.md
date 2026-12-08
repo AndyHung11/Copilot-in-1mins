@@ -53,3 +53,11 @@ The three languages mirror each other: every entry exists under `zh/`, `zh-cn/`,
   Refreshed two-column hero with pain-points, what-section, and quick-start. More marketing-friendly.
 
 內容相同，依對象選擇即可。Same content; pick the version that fits the audience.
+
+## 搜尋收錄 / Search indexing
+
+新增或更新頁面後，在完整 checkout 中執行 `py seo_generate.py`，並將產生的 HTML 與 `sitemap.xml` 一起提交。腳本會檢查目錄內的三語頁面，產生搜尋描述、網址及語言版本連結。
+
+After adding or updating pages, run `py seo_generate.py` in a full checkout and commit the resulting HTML and `sitemap.xml`. The script validates the three-language catalog and generates search metadata and language links.
+
+Google 只讀取網域根目錄的 `robots.txt`；本專案子目錄中的檔案不控制網域爬取。請透過 Google Search Console 提交本專案的 `sitemap.xml`。收錄與排名由 Google 決定。

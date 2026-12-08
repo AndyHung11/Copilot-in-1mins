@@ -9,6 +9,8 @@
 !.nojekyll
 !README.md
 !robots.txt
+!sitemap.xml
+!seo_generate.py
 !PowerOfCopilot.zip
 !PowerPoint_Skills/**/SKILL.md
 !PowerPoint_Skills/PowerPoint_Skills_Examples.zip
