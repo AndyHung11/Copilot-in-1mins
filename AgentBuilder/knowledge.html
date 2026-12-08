@@ -170,7 +170,7 @@
 <!-- SEO-GENERATED-START -->
 <link rel="canonical" href="https://andyhung11.github.io/Copilot-in-1mins/AgentBuilder/knowledge.html">
 <!-- SEO-GENERATED-END -->
-<meta name="description" content="介紹 Agent Builder 可以使用的 8 種知識來源（公開網站、SharePoint 與 OneDrive、上傳的檔案、Teams、Outlook 郵件、人員資料、Copilot 連接器、Dynamics 365 與 Power Apps），以及知識設定裡的 4 個開關，含各自的上限與授權需求，並對照實際的知識畫面。" />
+<meta name="description" content="介紹 Agent Builder 的 8 種知識來源，以及知識設定中的 5 個開關：人員資料、文件與程式碼、影像、Outlook 電子郵件和行事曆動作，並說明來源上限與授權需求。" />
 <script>
 (() => {
   const param = new URLSearchParams(location.search).get("scoutTheme");
@@ -601,11 +601,16 @@ button.m-ico-btn:hover, button.m-x:hover { background: var(--cp-surface-soft); }
 .m-intro { margin: 10px 0 14px; color: var(--cp-text-muted); font-size: 13px; }
 .m-intro a { color: var(--cp-text); text-underline-offset: 2px; }
 .m-cards { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.m-group { margin-top: 6px; padding-top: 4px; color: var(--cp-text); }
+.m-group h3 { margin: 0; font-size: 15px; line-height: 1.4; }
 .m-card { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--cp-border); border-radius: 12px; background: var(--cp-surface); color: var(--cp-text); text-align: left; cursor: pointer; }
 .m-card:hover { border-color: var(--cp-border-strong); background: var(--cp-surface-soft); }
 .m-card .tx { min-width: 0; }
 .m-card b { display: block; font-size: 15px; line-height: 1.4; }
 .m-card small { display: block; margin-top: 1px; color: var(--cp-text-muted); font-size: 12.5px; line-height: 1.5; }
+.access-dot { width: 12px; height: 12px; flex: none; display: inline-block; border: 2px solid var(--cp-surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--cp-border-strong); }
+.access-dot.is-copilot { background: var(--cp-danger); }
+.access-dot.is-basic { background: var(--t-lic); }
 
 /* the picker that "Add knowledge" opens: search or paste, two icons, five tabs, then the results */
 .m-pop { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -656,9 +661,11 @@ button.m-ico-btn:hover, button.m-x:hover { background: var(--cp-surface-soft); }
 .ktile[data-tier="copilot"], .kpanel[data-tier="copilot"] { --tier: var(--t-copilot); }
 .ktile[data-tier="lic"], .kpanel[data-tier="lic"] { --tier: var(--t-lic); }
 .ktile[data-tier="free"], .kpanel[data-tier="free"] { --tier: var(--t-free); }
+.ktile[data-tier="basic"], .kpanel[data-tier="basic"] { --tier: var(--t-lic); }
 .ktile[data-tier="copilot"] { border-color: var(--t-copilot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-copilot) 18%, transparent), 0 8px 22px color-mix(in srgb, var(--t-copilot) 14%, transparent); }
 .ktile[data-tier="lic"] { border-color: var(--t-lic); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-lic) 16%, transparent), 0 8px 22px color-mix(in srgb, var(--t-lic) 10%, transparent); }
 .ktile[data-tier="free"] { border-color: color-mix(in srgb, var(--t-free) 45%, var(--cp-border)); }
+.ktile[data-tier="basic"] { border-color: var(--t-lic); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-lic) 16%, transparent), 0 8px 22px color-mix(in srgb, var(--t-lic) 10%, transparent); }
 .ktile[data-tier]:hover { filter: brightness(1.03); }
 .ktile[aria-expanded="true"] { border-color: var(--tier, var(--cp-accent)); background: color-mix(in srgb, var(--tier, var(--cp-accent)) 9%, var(--cp-surface)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tier, var(--cp-accent)) 32%, transparent); }
 .k-ico { grid-area: ico; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--cp-border); border-radius: 0.75rem; background: var(--cp-gradient-soft); font-size: 22px; line-height: 1; }
@@ -839,7 +846,7 @@ button.m-ico-btn:hover, button.m-x:hover { background: var(--cp-surface-soft); }
 </footer>
 
 <script>
-const DATA = {"items":[{"key":"web","ico":"🌐","anchor":"public-websites","admin":false,"tier":"free"},{"key":"spo","ico":"📁","anchor":"sharepoint-and-onedrive-content","admin":false,"tier":"lic"},{"key":"files","ico":"📤","anchor":"embedded-file-content","admin":false,"tier":"lic"},{"key":"teams","ico":"📅","anchor":"microsoft-teams-data","admin":false,"tier":"copilot"},{"key":"mail","ico":"📬","anchor":"outlook-emails","admin":false,"tier":"copilot"},{"key":"people","ico":"🪪","anchor":"people-data","admin":false,"tier":"copilot"},{"key":"conn","ico":"🔗","anchor":"copilot-connectors","admin":true,"tier":"lic"},{"key":"d365","ico":"📊","anchor":"dynamics-365-and-power-apps-data","admin":true,"tier":"lic"}],"settings":[{"key":"people","ico":"🪪","tier":"copilot","page":null,"anchor":"people-data","sourceKey":"people"},{"key":"code","ico":"🧮","tier":"free","page":"code-interpreter","anchor":null,"sourceKey":null},{"key":"image","ico":"🖼️","tier":"free","page":"image-generator","anchor":null,"sourceKey":null},{"key":"avoid","ico":"🎯","tier":null,"page":null,"anchor":"prioritize-your-knowledge-sources-over-general-knowledge","sourceKey":null}],"license":{"web":[true,true,true],"spo":[false,true,true],"files":[false,true,true],"teams":[false,false,true],"mail":[false,false,true],"people":[false,false,true],"conn":[false,true,true],"d365":[false,true,true]},"asOf":"2026-11-12","twEnglish":{"agent-builder-add-knowledge":true,"knowledge-sources":true,"prerequisites":true,"code-interpreter":true,"image-generator":true},"agentMap":"https://andyhung11.github.io/copilot-agent-building/agent-builder/","sources":[{"page":"agent-builder-add-knowledge","title":"Add knowledge sources to an agent in Agent Builder"},{"page":"knowledge-sources","title":"Add knowledge sources to your declarative agent"},{"page":"code-interpreter","title":"Add the code interpreter capability to your agent"},{"page":"image-generator","title":"Add the image generator capability to your agent"},{"page":"prerequisites","anchor":"agent-capabilities-and-licensing-models","title":"Agent capabilities and licensing models"}]};
+const DATA = {"items":[{"key":"web","ico":"🌐","anchor":"public-websites","admin":false,"tier":"free"},{"key":"spo","ico":"📁","anchor":"sharepoint-and-onedrive-content","admin":false,"tier":"lic"},{"key":"files","ico":"📤","anchor":"embedded-file-content","admin":false,"tier":"lic"},{"key":"teams","ico":"📅","anchor":"microsoft-teams-data","admin":false,"tier":"copilot"},{"key":"mail","ico":"📬","anchor":"outlook-emails","admin":false,"tier":"copilot"},{"key":"people","ico":"🪪","anchor":"people-data","admin":false,"tier":"copilot"},{"key":"conn","ico":"🔗","anchor":"copilot-connectors","admin":true,"tier":"lic"},{"key":"d365","ico":"📊","anchor":"dynamics-365-and-power-apps-data","admin":true,"tier":"lic"}],"settings":[{"key":"people","ico":"🪪","tier":"copilot","eligibility":"copilot","page":null,"anchor":"people-data","sourceKey":"people"},{"key":"code","ico":"🧮","tier":"basic","eligibility":"basic","page":"code-interpreter","anchor":null,"sourceKey":null},{"key":"image","ico":"🖼️","tier":"basic","eligibility":"basic","page":"image-generator","anchor":null,"sourceKey":null},{"key":"email","ico":"📧","tier":"copilot","eligibility":"copilot","page":null,"anchor":null,"sourceKey":null,"learn":false},{"key":"calendar","ico":"📅","tier":"copilot","eligibility":"copilot","page":null,"anchor":null,"sourceKey":null,"learn":false}],"license":{"web":[true,true,true],"spo":[false,true,true],"files":[false,true,true],"teams":[false,false,true],"mail":[false,false,true],"people":[false,false,true],"conn":[false,true,true],"d365":[false,true,true]},"asOf":"2026-12-08","twEnglish":{"agent-builder-add-knowledge":true,"knowledge-sources":true,"prerequisites":true,"code-interpreter":true,"image-generator":true},"agentMap":"https://andyhung11.github.io/copilot-agent-building/agent-builder/","sources":[{"page":"agent-builder-add-knowledge","title":"Add knowledge sources to an agent in Agent Builder"},{"page":"knowledge-sources","title":"Add knowledge sources to your declarative agent"},{"page":"code-interpreter","title":"Add the code interpreter capability to your agent"},{"page":"image-generator","title":"Add the image generator capability to your agent"},{"page":"prerequisites","anchor":"agent-capabilities-and-licensing-models","title":"Agent capabilities and licensing models"}]};
 const I18N = {
 "zh-Hant": {
   title: "Agent 的知識來源｜Power of Copilot",
@@ -851,7 +858,7 @@ const I18N = {
   hero: {
     eyebrow: "Agent Builder · 知識",
     h1: "讓 Agent 先讀過你的資料，再回答",
-    lead: "用 Agent Builder 做出來的 Agent，回答前可以先去你指定的地方找答案。畫面上有兩種給法：[[新增知識]] 指定來源，[[工作內容]] 整類打開。下面逐一說明 8 種來源，再介紹 [[知識設定]] 的 4 個開關。",
+    lead: "用 Agent Builder 做出來的 Agent，回答前可以先去你指定的地方找答案。畫面上有兩種給法：[[新增知識]] 指定來源，[[工作內容]] 整類打開。下面逐一說明 8 種來源，再介紹 [[知識設定]] 的 5 個開關。",
     cta1: "看 8 種來源",
     cta2: "看知識設定",
     cta3: "先看 3 個提醒"
@@ -875,7 +882,7 @@ const I18N = {
     legend: [
       ["新增知識", "指定特定的檔案、網址或聊天，範圍精準。點按鈕，看下一個畫面。"],
       ["工作內容", "整類資料用開關打開，旁邊標著「搜尋全部」。"],
-      ["齒輪", "開啟「知識設定」，裡面有 4 個開關。"]
+      ["齒輪", "開啟「知識設定」，裡面有 5 個開關。"]
     ],
     add: {
       search: "貼上連結或搜尋您的資料",
@@ -900,11 +907,13 @@ const I18N = {
       intro: "選擇代理程式應使用的資料，以及可執行的動作。可用的知識和動作依據授權而有所不同。如需詳細資訊，請參閱",
       link: "代理程式功能和授權模型",
       items: [
-        ["people", "人員資料", "使用組織圖和設定檔資料回答人員問題。", false],
-        ["code", "建立文件、圖表和程式碼", "分析資料、繪製數學方程式圖形，以及建立程式碼片段、Word、Excel 和 PowerPoint 檔案", true],
-        ["image", "建立影像", "建立視覺效果輔助 (例如影像和藝術) 以回應使用者提示", true],
-        ["avoid", "避免使用模型知識", "使用選取的來源取代 AI 知識。適用於高度技術領域。", false]
-      ]
+        ["people", "人員資料", "使用組織圖和設定檔資料回答人員問題。", false, "copilot"],
+        ["code", "建立文件、圖表和程式碼", "分析資料、繪製數學方程式圖形，以及建立程式碼片段、Word、Excel 和 PowerPoint 檔案", true, "basic"],
+        ["image", "建立影像", "建立視覺效果輔助 (例如影像和藝術) 以回應使用者提示", true, "basic"],
+        ["email", "電子郵件", "讓 Agent 草擬電子郵件，供你檢查後再決定是否傳送。", true, "copilot"],
+        ["calendar", "行事曆", "讓 Agent 草擬行事曆活動，供你檢查內容和時間。", true, "copilot"]
+      ],
+      outlookGroup: "Outlook 動作"
     }
   },
   sources: {
@@ -973,7 +982,7 @@ const I18N = {
       what: "讓 Agent 從你的信件找答案。",
       how: "打開 [[Outlook]] 開關。",
       limit: "無法縮小範圍：會用到你信箱裡的全部郵件。",
-      note: ["你把 Agent 分享給別人時，對方不會因此讀到你的信件。"],
+      note: ["你把 Agent 分享給別人時，對方不會因此讀到你的信件。", "這張來源卡是讀取信件作為知識；下方的「電子郵件」設定則是草擬郵件的動作。"],
       ask: "「我和這位客戶上個月往來的信，有哪些待辦事項？」"
     },
     people: {
@@ -1006,9 +1015,13 @@ const I18N = {
   },
   settings: {
     k: "知識設定",
-    h: "知識設定：Agent 的 4 個開關",
+    h: "知識設定：Agent 的 5 個開關",
     lead: "按 [[知識]] 區右上角的齒輪，會開啟 [[知識設定]] 視窗，決定 Agent 能用哪些資料、能做哪些動作。可用的選項依授權而不同。點一個開關，看它的說明。",
-    note: "「建立文件、圖表和程式碼」與「建立影像」是 Agent 的能力，不是知識來源。",
+    note: "紅色代表需 Copilot 授權，藍色代表基本授權。「建立文件、圖表和程式碼」與「建立影像」是 Agent 的能力，不是知識來源；電子郵件與行事曆是 Outlook 草擬動作。",
+    eligibility: {
+      copilot: "需 Copilot 授權才會顯示",
+      basic: "基本授權可用"
+    },
     rows: { how: "怎麼開" },
     openSource: "看「人員資料」來源卡"
   },
@@ -1037,12 +1050,21 @@ const I18N = {
       note: ["影像由 Designer 功能產生，可以放大、下載或複製。", "目前在 Agent Builder 的測試窗格還不能產生影像，要發布後再測。", "能不能用，依授權和租用戶設定而定。"],
       ask: "「畫一張日落海灘的圖，要有棕櫚樹和輕柔的海浪。」"
     },
-    avoid: {
-      name: "避免使用模型知識",
-      sub: "以你選的來源為主",
-      what: "讓 Agent 以你選的來源為主來回答，適合高度技術的領域。",
-      how: "先在 [[知識]] 區指定好來源，再到 [[知識設定]] 裡打開 [[避免使用模型知識]]。",
-      note: ["畫面上的說明是「使用選取的來源取代 AI 知識」。官方文件的說法較保守：只是優先使用你指定的來源，並不會完全封鎖一般 AI 知識。", "不需要查資料的簡單問題（例如翻譯、算數），仍會用一般 AI 知識回答。找不到相關資料時，Agent 會回覆找不到。", "想更嚴格地管控知識來源，要改用 Copilot Studio。", "重要的題目，請先試問幾題，再分享給別人用。"]
+    email: {
+      name: "電子郵件",
+      sub: "草擬郵件供你檢查",
+      what: "讓 Agent 依照對話內容草擬 Outlook 電子郵件；草稿建立後，由你檢查並自行決定是否傳送。",
+      how: "按 [[知識]] 區右上角的齒輪，在「Outlook 動作」下打開 [[電子郵件]]。",
+      note: ["草擬不等於傳送。傳送前請確認收件者、主旨和內容。"],
+      ask: "「幫我草擬一封信，謝謝客戶提供資料，並告知我們會在週五前回覆。」"
+    },
+    calendar: {
+      name: "行事曆",
+      sub: "草擬行事曆活動供你檢查",
+      what: "讓 Agent 依照對話內容草擬 Outlook 行事曆活動；建立前請檢查標題、日期時間和出席者。",
+      how: "按 [[知識]] 區右上角的齒輪，在「Outlook 動作」下打開 [[行事曆]]。",
+      note: ["確認活動時間、時區和出席者無誤，再決定是否儲存或傳送邀請。"],
+      ask: "「幫我草擬一個下週二下午 2 點的專案會議活動，標題是『專案進度』。」"
     }
   },
   tips: {
@@ -1058,7 +1080,7 @@ const I18N = {
   license: {
     k: "授權",
     h: "誰能用哪些來源",
-    lead: "只有公開網站不需要授權。其他來源要有 Microsoft 365 Copilot 授權，或組織啟用了用量計費；其中 Teams、Outlook 郵件和人員資料，必須有 Copilot 授權。",
+    lead: "只有公開網站不需要授權。其他來源要有 Microsoft 365 Copilot 授權，或組織啟用了用量計費；其中 Teams、Outlook 郵件知識來源和人員資料，必須有 Copilot 授權。",
     summary: "看完整對照表",
     tableLabel: "各種授權下可以使用的知識來源",
     colName: "知識來源",
@@ -1079,7 +1101,7 @@ const I18N = {
     learn: "官方文件"
   },
   footer: {
-    p1: "內容依 {date} 的 Microsoft Learn 文件整理；介面名稱依實際畫面。功能與限制可能調整，請以官方文件為準。",
+    p1: "內容依 {date} 的 Microsoft Learn 文件與實際介面整理；Outlook 動作與授權標示依目前設定畫面。功能與限制可能調整，請以官方文件為準。",
     src: "來源：",
     p2: "畫面為示意，範例問題為虛構。",
     back: "回到 Power of Copilot"
@@ -1096,7 +1118,7 @@ const I18N = {
   hero: {
     eyebrow: "Agent Builder · 知识",
     h1: "让 Agent 先查你指定的数据，再作答",
-    lead: "用 Agent Builder 搭出来的 Agent，回答之前可以先翻一遍你指定的数据。界面上有两种给法：[[添加知识]] 指定来源，[[工作内容]] 整类打开。下面逐一介绍 8 类来源，再讲 [[知识设置]] 里的 4 个开关。",
+    lead: "用 Agent Builder 搭出来的 Agent，回答之前可以先翻一遍你指定的数据。界面上有两种给法：[[添加知识]] 指定来源，[[工作内容]] 整类打开。下面逐一介绍 8 类来源，再讲 [[知识设置]] 里的 5 个开关。",
     cta1: "看 8 类来源",
     cta2: "看知识设置",
     cta3: "先看 3 条提醒"
@@ -1120,7 +1142,7 @@ const I18N = {
     legend: [
       ["添加知识", "指定具体的文件、网址或聊天，范围精准。点按钮，看下一个界面。"],
       ["工作内容", "整类数据用开关打开，旁边标着“搜索全部”。"],
-      ["齿轮", "打开“知识设置”，里面有 4 个开关。"]
+      ["齿轮", "打开“知识设置”，里面有 5 个开关。"]
     ],
     add: {
       search: "粘贴链接或搜索你的数据",
@@ -1145,11 +1167,13 @@ const I18N = {
       intro: "选择 Agent 要使用的数据，以及可以执行的操作。可用的知识和操作因许可证而异。详情请参阅",
       link: "Agent 功能和许可模型",
       items: [
-        ["people", "人员数据", "根据组织架构和个人信息，回答与人员有关的问题。", false],
-        ["code", "创建文档、图表和代码", "分析数据、绘制数学函数图形，以及创建代码片段和 Word、Excel、PowerPoint 文件。", true],
-        ["image", "创建图像", "根据用户的提示，生成图像、艺术图等视觉素材。", true],
-        ["avoid", "避免使用模型知识", "用所选来源取代 AI 自身的知识，适合高度专业的技术领域。", false]
-      ]
+        ["people", "人员数据", "根据组织架构和个人信息，回答与人员有关的问题。", false, "copilot"],
+        ["code", "创建文档、图表和代码", "分析数据、绘制数学函数图形，以及创建代码片段和 Word、Excel、PowerPoint 文件。", true, "basic"],
+        ["image", "创建图像", "根据用户的提示，生成图像、艺术图等视觉素材。", true, "basic"],
+        ["email", "电子邮件", "让 Agent 起草电子邮件，供你检查后再决定是否发送。", true, "copilot"],
+        ["calendar", "日历", "让 Agent 起草日历活动，供你检查内容和时间。", true, "copilot"]
+      ],
+      outlookGroup: "Outlook 操作"
     }
   },
   sources: {
@@ -1218,7 +1242,7 @@ const I18N = {
       what: "让 Agent 从你的邮件里找答案。",
       how: "打开 [[Outlook]] 开关。",
       limit: "没法缩小范围：会用到你邮箱里的全部邮件。",
-      note: ["你把 Agent 分享给别人时，对方不会因此读到你的邮件。"],
+      note: ["你把 Agent 分享给别人时，对方不会因此读到你的邮件。", "这张来源卡是读取邮件作为知识；下面的“电子邮件”设置则是起草邮件的操作。"],
       ask: "“我和这位客户上个月往来的邮件里，有哪些待办事项？”"
     },
     people: {
@@ -1251,9 +1275,13 @@ const I18N = {
   },
   settings: {
     k: "知识设置",
-    h: "知识设置：Agent 的 4 个开关",
+    h: "知识设置：Agent 的 5 个开关",
     lead: "点 [[知识]] 区域右上角的齿轮，会打开 [[知识设置]] 窗口，决定 Agent 能用哪些数据、能执行哪些操作。可用的选项因许可证而异。点一个开关，看它的说明。",
-    note: "“创建文档、图表和代码”和“创建图像”是 Agent 的能力，不是知识来源。",
+    note: "红色表示需要 Copilot 许可证，蓝色表示基本许可证。“创建文档、图表和代码”和“创建图像”是 Agent 的能力，不是知识来源；电子邮件和日历是 Outlook 起草操作。",
+    eligibility: {
+      copilot: "需 Copilot 许可证才会显示",
+      basic: "基本许可证可用"
+    },
     rows: { how: "怎么打开" },
     openSource: "看“人员数据”来源卡"
   },
@@ -1282,12 +1310,21 @@ const I18N = {
       note: ["图像由 Designer 功能生成，可以放大、下载或复制。", "目前在 Agent Builder 的测试窗格里还不能生成图像，要发布之后再测。", "能不能用，取决于许可证和租户设置。"],
       ask: "“画一张日落海滩的图，要有棕榈树和轻柔的海浪。”"
     },
-    avoid: {
-      name: "避免使用模型知识",
-      sub: "以你选的来源为主",
-      what: "让 Agent 以你选的来源为主来回答，适合高度专业的技术领域。",
-      how: "先在 [[知识]] 区域指定好来源，再到 [[知识设置]] 里打开 [[避免使用模型知识]]。",
-      note: ["界面上的说明是“用所选来源取代 AI 自身的知识”。官方文档的说法更保守：只是优先使用你指定的来源，并不会完全屏蔽通用的 AI 知识。", "不需要查阅来源的简单问题（比如翻译、算数），仍然会用通用的 AI 知识回答；找不到相关内容时，Agent 会回复找不到。", "想更严格地管控知识来源，需要改用 Copilot Studio。", "重要的问题，建议先试问几个，再分享给别人用。"]
+    email: {
+      name: "电子邮件",
+      sub: "起草邮件供你检查",
+      what: "让 Agent 根据对话内容起草 Outlook 电子邮件；草稿创建后，由你检查并自行决定是否发送。",
+      how: "点 [[知识]] 区域右上角的齿轮，在“Outlook 操作”下打开 [[电子邮件]]。",
+      note: ["起草不等于发送。发送前请确认收件人、主题和正文。"],
+      ask: "“帮我起草一封邮件，感谢客户提供资料，并告知我们会在周五前回复。”"
+    },
+    calendar: {
+      name: "日历",
+      sub: "起草日历活动供你检查",
+      what: "让 Agent 根据对话内容起草 Outlook 日历活动；创建前请检查标题、日期时间和参加者。",
+      how: "点 [[知识]] 区域右上角的齿轮，在“Outlook 操作”下打开 [[日历]]。",
+      note: ["确认活动时间、时区和参加者无误，再决定是否保存或发送邀请。"],
+      ask: "“帮我起草一个下周二下午 2 点的项目会议活动，标题是‘项目进度’。”"
     }
   },
   tips: {
@@ -1303,7 +1340,7 @@ const I18N = {
   license: {
     k: "许可证",
     h: "谁能用哪些来源",
-    lead: "只有公开网站不需要许可证。其他来源要有 Microsoft 365 Copilot 许可证，或组织开通了按量计费；其中 Teams、Outlook 邮件和人员数据，必须有 Copilot 许可证。",
+    lead: "只有公开网站不需要许可证。其他来源要有 Microsoft 365 Copilot 许可证，或组织开通了按量计费；其中 Teams、Outlook 邮件知识源和人员数据，必须有 Copilot 许可证。",
     summary: "查看完整对照表",
     tableLabel: "不同许可方式下可以使用的知识来源",
     colName: "知识来源",
@@ -1324,7 +1361,7 @@ const I18N = {
     learn: "官方文档"
   },
   footer: {
-    p1: "内容依据 {date} 的 Microsoft Learn 文档整理，界面名称依据实际画面。功能和限制可能调整，请以官方文档为准。",
+    p1: "内容依据 {date} 的 Microsoft Learn 文档和实际界面整理；Outlook 操作及许可标注按当前设置界面更新。功能和限制可能调整，请以官方文档为准。",
     src: "来源：",
     p2: "界面为示意，示例问题均为虚构。",
     back: "返回 Power of Copilot"
@@ -1341,7 +1378,7 @@ en: {
   hero: {
     eyebrow: "Agent Builder · Knowledge",
     h1: "Let your agent read your data before it answers",
-    lead: "An agent built in Agent Builder can look things up in the sources you choose before it replies. The screen gives you two ways to do that: [[Add knowledge]] to pick specific sources, or the [[Work content]] switches to turn on a whole category. Below you'll find the eight kinds of sources, then the four switches in [[Knowledge settings]].",
+    lead: "An agent built in Agent Builder can look things up in the sources you choose before it replies. The screen gives you two ways to do that: [[Add knowledge]] to pick specific sources, or the [[Work content]] switches to turn on a whole category. Below you'll find the eight kinds of sources, then the five switches in [[Knowledge settings]].",
     cta1: "See the 8 sources",
     cta2: "See Knowledge settings",
     cta3: "Read the 3 reminders"
@@ -1365,7 +1402,7 @@ en: {
     legend: [
       ["Add knowledge", "Pick specific files, URLs or chats for a precise scope. Select the button to see the next screen."],
       ["Work content", "Turn on a whole category with a switch, marked “Search all”."],
-      ["Gear", "Opens Knowledge settings, which has 4 switches."]
+      ["Gear", "Opens Knowledge settings, which has 5 switches."]
     ],
     add: {
       search: "Paste a link or search your data",
@@ -1390,11 +1427,13 @@ en: {
       intro: "Choose the data the agent uses and the actions it can take. Available knowledge and actions depend on your license. For details, see",
       link: "Agent capabilities and licensing models",
       items: [
-        ["people", "People data", "Use org chart and profile data to answer questions about people.", false],
-        ["code", "Create documents, charts and code", "Analyze data, plot math equations, and create code snippets and Word, Excel and PowerPoint files.", true],
-        ["image", "Create images", "Create visuals (such as images and art) in response to user prompts.", true],
-        ["avoid", "Avoid using model knowledge", "Use the selected sources instead of AI knowledge. Suited to highly technical domains.", false]
-      ]
+        ["people", "People data", "Use org chart and profile data to answer questions about people.", false, "copilot"],
+        ["code", "Create documents, charts and code", "Analyze data, plot math equations, and create code snippets and Word, Excel and PowerPoint files.", true, "basic"],
+        ["image", "Create images", "Create visuals (such as images and art) in response to user prompts.", true, "basic"],
+        ["email", "Email", "Let the agent draft emails for you to review before deciding whether to send.", true, "copilot"],
+        ["calendar", "Calendar", "Let the agent draft calendar events for you to review.", true, "copilot"]
+      ],
+      outlookGroup: "Outlook actions"
     }
   },
   sources: {
@@ -1463,7 +1502,7 @@ en: {
       what: "Let the agent answer from your email.",
       how: "Turn on the [[Outlook]] switch.",
       limit: "Can't be narrowed down: the agent uses all the email in your mailbox.",
-      note: ["When you share the agent, the people you share it with don't get access to your email through it."],
+      note: ["When you share the agent, the people you share it with don't get access to your email through it.", "This source lets the agent read email as knowledge; the Email setting below is an Outlook drafting action."],
       ask: "“What follow-ups came out of my emails with this customer last month?”"
     },
     people: {
@@ -1496,9 +1535,13 @@ en: {
   },
   settings: {
     k: "Knowledge settings",
-    h: "Knowledge settings: the agent's 4 switches",
+    h: "Knowledge settings: the agent's 5 switches",
     lead: "Select the gear at the top right of the [[Knowledge]] area to open the [[Knowledge settings]] window. It decides which data the agent can use and what it can do. What's available depends on your license. Select a switch to see what it does.",
-    note: "“Create documents, charts and code” and “Create images” are agent capabilities, not knowledge sources.",
+    note: "Red means a Copilot license is required; blue means a basic license is sufficient. “Create documents, charts and code” and “Create images” are agent capabilities, not knowledge sources; Email and Calendar are Outlook drafting actions.",
+    eligibility: {
+      copilot: "Copilot license required to see this setting",
+      basic: "Available with a basic license"
+    },
     rows: { how: "How to turn on" },
     openSource: "See the People data source card"
   },
@@ -1527,12 +1570,21 @@ en: {
       note: ["Images are made with the Designer feature and can be enlarged, downloaded or copied.", "Right now image creation doesn't work in the Agent Builder test pane; test it after you publish the agent.", "Whether it's available depends on your license and tenant settings."],
       ask: "“Create an image of a serene beach at sunset with palm trees and gentle waves.”"
     },
-    avoid: {
-      name: "Avoid using model knowledge",
-      sub: "Lean on the sources you chose",
-      what: "Makes the agent lean on the sources you chose when it answers, suited to highly technical domains.",
-      how: "Pick your sources in the [[Knowledge]] area first, then turn on [[Avoid using model knowledge]] in [[Knowledge settings]].",
-      note: ["The screen describes it as: use the selected sources instead of AI knowledge. The official docs are more cautious: the agent prioritizes your sources, but general AI knowledge isn't fully blocked.", "Simple questions that don't need a lookup, such as translating a phrase or doing arithmetic, are still answered from general AI knowledge. If nothing relevant is found, the agent says it can't find the information.", "For stricter control over knowledge sources, use Copilot Studio.", "For important questions, try a few first, then share the agent."]
+    email: {
+      name: "Email",
+      sub: "Draft emails for you to review",
+      what: "Lets the agent draft Outlook email from the conversation. You review the draft and decide whether to send it.",
+      how: "Select the gear at the top right of the [[Knowledge]] area, then turn on [[Email]] under “Outlook actions.”",
+      note: ["Drafting doesn't send the email. Check the recipients, subject and message before sending."],
+      ask: "“Draft an email thanking the customer for the information and saying we'll reply by Friday.”"
+    },
+    calendar: {
+      name: "Calendar",
+      sub: "Draft calendar events for you to review",
+      what: "Lets the agent draft an Outlook calendar event from the conversation. Review the title, date, time and attendees before proceeding.",
+      how: "Select the gear at the top right of the [[Knowledge]] area, then turn on [[Calendar]] under “Outlook actions.”",
+      note: ["Check the event time, time zone and attendees before deciding whether to save it or send an invitation."],
+      ask: "“Draft a project meeting for next Tuesday at 2 PM titled ‘Project status.’”"
     }
   },
   tips: {
@@ -1548,7 +1600,7 @@ en: {
   license: {
     k: "License",
     h: "Who can use which sources",
-    lead: "Only public websites need no license. The other sources need a Microsoft 365 Copilot license or usage-based billing; Teams, Outlook email and people data need a Copilot license.",
+    lead: "Only public websites need no license. The other sources need a Microsoft 365 Copilot license or usage-based billing; Teams, Outlook email as a knowledge source, and people data need a Copilot license.",
     summary: "See the full table",
     tableLabel: "Knowledge sources available under each kind of license",
     colName: "Knowledge source",
@@ -1569,7 +1621,7 @@ en: {
     learn: "Official docs"
   },
   footer: {
-    p1: "Based on the Microsoft Learn documentation as of {date}; interface names follow the real screens. Features and limits can change, so the official docs are the source of truth.",
+    p1: "Based on Microsoft Learn documentation and the real interface as of {date}; Outlook actions and license labels reflect the current settings screen. Features and limits can change, so the official docs are the source of truth.",
     src: "Sources: ",
     p2: "Screens are illustrations and the example questions are fictional.",
     back: "Back to Power of Copilot"
@@ -1634,7 +1686,7 @@ const get = (path, l = lang) => {
 };
 const t = path => get(path);
 
-/* two groups use the same tile-and-card pattern: the 8 sources and the 4 switches of Knowledge settings */
+/* two groups use the same tile-and-card pattern: the 8 sources and the 5 switches of Knowledge settings */
 const GROUPS = {
   src: { items: DATA.items, grid: $("#kgrid"), pid: "kpanel", tile: "tile-", title: "kp-title", text: "items.", hash: "s" },
   set: { items: DATA.settings, grid: $("#sgrid"), pid: "spanel", tile: "stile-", title: "sp-title", text: "setitems.", hash: "t" }
@@ -1667,7 +1719,9 @@ function renderTheme() {
 
 const tierBadge = tier => `<span class="badge t-${tier}">${esc(t("sources.tiers." + tier)[0])}</span>`;
 const adminBadge = () => `<span class="badge admin">${esc(t("sources.admin"))}</span>`;
-const tags = it => (it.tier ? tierBadge(it.tier) : "") + (it.admin ? adminBadge() : "");
+const accessLabel = level => t("settings.eligibility." + level);
+const accessMarker = level => `<span class="access-dot is-${level}" role="img" aria-label="${esc(accessLabel(level))}" title="${esc(accessLabel(level))}"></span>`;
+const tags = it => (it.eligibility ? accessMarker(it.eligibility) : it.tier ? tierBadge(it.tier) : "") + (it.admin ? adminBadge() : "");
 
 /* ---------- the picture: the real Knowledge section and its settings dialog, redrawn ---------- */
 function renderMock() {
@@ -1719,9 +1773,10 @@ function renderMock() {
   const panelB = `<div class="mpanel${off("dialog")}" role="tabpanel" id="mp-dialog" data-tab="dialog" aria-labelledby="mt-dialog"><div class="mscreen m-dialog">` +
     `<div class="m-head"><p class="m-title">${esc(d.title)}</p><button class="m-x" type="button" data-tab-go="panel" aria-label="${esc(m.closeLabel)}">${IC.x}</button></div>` +
     `<p class="m-intro">${esc(d.intro)} <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(d.link)}</a>${stop}</p>` +
-    `<ul class="m-cards">${d.items.map(([key, name, desc, on]) =>
-      `<li><button class="m-card" type="button" data-go-set="${key}" aria-label="${esc(name + ": " + m.go)}">` +
-      `<span class="tx"><b>${esc(name)}</b><small>${esc(desc)}</small></span><span class="sw${on ? " on" : ""}" aria-hidden="true"></span></button></li>`).join("")}</ul>` +
+    `<ul class="m-cards">${d.items.map(([key, name, desc, on, eligibility]) =>
+      `${key === "email" ? `<li class="m-group" role="presentation"><h3>${esc(d.outlookGroup)}</h3></li>` : ""}` +
+      `<li><button class="m-card" type="button" data-go-set="${key}" aria-label="${esc(name + ": " + m.go + "; " + accessLabel(eligibility))}">` +
+      `${accessMarker(eligibility)}<span class="tx"><b>${esc(name)}</b><small>${esc(desc)}</small></span><span class="sw${on ? " on" : ""}" aria-hidden="true"></span></button></li>`).join("")}</ul>` +
     `</div></div>`;
 
   // the three screens share one grid cell, so the figure is always as tall as the tallest one and nothing below it moves
@@ -1779,18 +1834,19 @@ function renderPanel(name) {
   if (x.note && x.note.length) facts.push([rows.note, `<ul>${x.note.map(n => `<li>${rich(n)}</li>`).join("")}</ul>`]);
   if (x.ask) facts.push([rows.ask, `<p class="ask-q">${esc(x.ask)}</p>`]);
   const learn = t(lang === "zh-Hant" && DATA.twEnglish[it.page || ADD] ? "sources.learnEn" : "sources.learn");
+  const learnLink = it.learn === false ? "" : `<a class="btn secondary small" href="${esc(learnHref(it))}" target="_blank" rel="noopener noreferrer">${esc(learn)} ↗</a>`;
   const extra = (x.links || []).map((label, i) =>
     `<a class="btn secondary small" href="${i === 0 ? "../CopilotConnectors/" : "../CopilotConnectors/intro.html"}">${esc(label)}</a>`).join("");
   const srcBtn = it.sourceKey ? `<button class="btn secondary small" type="button" data-open-src="${esc(it.sourceKey)}">${esc(get("settings.openSource"))}</button>` : "";
   g.panel.dataset.tier = it.tier || "";
   g.panel.setAttribute("aria-labelledby", g.title);
   g.panel.innerHTML =
-    `<div class="kp-head"><span class="k-ico" aria-hidden="true">${it.ico}</span><h3 id="${g.title}">${esc(x.name)}</h3>` +
+    `<div class="kp-head"><span class="k-ico" aria-hidden="true">${it.ico}</span><h3 id="${g.title}">${esc(x.name)}</h3>${it.eligibility ? accessMarker(it.eligibility) : ""}` +
     `<button class="kp-close" type="button" aria-label="${esc(t("sources.close"))}">${X}</button></div>` +
-    (it.tier ? callout(it.tier, box[it.tier]) : "") + (it.admin ? callout("admin", box.admin) : "") +
+    (!it.eligibility && it.tier ? callout(it.tier, box[it.tier]) : "") + (it.admin ? callout("admin", box.admin) : "") +
     `<p class="kp-what">${rich(x.what)}</p>` +
     `<dl class="kfacts">${facts.map(([k, v]) => `<div class="kf"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>` +
-    `<div class="kp-links">${srcBtn}${extra}<a class="btn secondary small" href="${esc(learnHref(it))}" target="_blank" rel="noopener noreferrer">${esc(learn)} ↗</a></div>`;
+    `<div class="kp-links">${srcBtn}${extra}${learnLink}</div>`;
 }
 
 // the card sits right after the last tile of the row that holds the open tile
