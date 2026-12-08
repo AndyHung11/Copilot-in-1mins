@@ -57,6 +57,7 @@ def tracked_pages():
     pages = sorted(
         p.decode("utf-8") for p in raw.split(b"\0")
         if p and not p.decode("utf-8").startswith(EXCLUDED)
+        and not re.fullmatch(r"google[0-9a-f]{16}\.html", p.decode("utf-8"), re.I)
     )
     missing = [p for p in pages if not (ROOT / p).is_file()]
     if missing:
