@@ -44,7 +44,7 @@ body[data-lang="zh"] .pcard-deck.dk.zh,
 body[data-lang="en"] .pcard-deck.dk.en,
 body[data-lang="cn"] .pcard-deck.dk.cn { display:flex; }
 .wrap { max-width:1080px; margin:0 auto; padding:34px 24px 70px; }
-.top { display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.top { display:flex; justify-content:flex-end; gap:8px; margin-bottom:14px; }
 .tb-btn { background:var(--card); border:1px solid var(--border); color:var(--text);
   border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;
   font-family:inherit; text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
@@ -119,7 +119,6 @@ h1 { font-size:38px; margin:16px 0 4px; letter-spacing:-.02em; }
       <button type="button" data-lang="zh-Hans">简</button>
       <button type="button" data-lang="en">EN</button>
     </div>
-    <a class="tb-btn" data-offline-html href="" download="cowork-playbook-catalog.html" aria-label="下載 HTML / 下载 HTML / Download HTML" title="下載 HTML / 下载 HTML / Download HTML">⬇ HTML</a>
     <button class="tb-btn" id="themeBtn">🌙 <span class="zh">深色</span><span class="en">Dark</span><span class="cn">深色</span></button>
   </div>
   <header class="hero">
@@ -274,44 +273,6 @@ document.getElementById('themeBtn').onclick = () => {
   localStorage.setItem('cw-theme', dark ? '' : 'dark');
 };
 const st = localStorage.getItem('cw-theme'); if (st) h.dataset.theme = st;
-</script>
-<script>
-(() => {
-  const link = document.querySelector('[data-offline-html]');
-  link.addEventListener('click', async event => {
-    event.preventDefault();
-    const lang = document.body.dataset.lang || document.documentElement.lang || 'zh-Hant';
-    const cn = lang === 'cn' || lang.toLowerCase().startsWith('zh-hans');
-    const en = lang.toLowerCase().startsWith('en');
-    const offline = location.protocol === 'file:';
-    if (offline) {
-      alert(en ? 'This is already a downloaded HTML file. Open the online page to download the latest version.' :
-        cn ? '这已经是下载的 HTML 文件。请打开在线页面下载最新版本。' :
-        '這已經是下載的 HTML 檔案。請開啟線上頁面下載最新版本。');
-      return;
-    }
-    try {
-      const url = new URL(location.href);
-      url.search = '';
-      url.hash = '';
-      const response = await fetch(url.href, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const blobUrl = URL.createObjectURL(await response.blob());
-      const download = document.createElement('a');
-      download.href = blobUrl;
-      download.download = link.download;
-      document.body.append(download);
-      download.click();
-      download.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-    } catch (error) {
-      console.error('HTML download failed:', error);
-      alert(en ? 'Could not download the HTML. Check your connection and try again.' :
-        cn ? '无法下载 HTML。请检查网络连接后重试。' :
-        '無法下載 HTML。請檢查網路連線後再試。');
-    }
-  });
-})();
 </script>
 </body>
 </html>
