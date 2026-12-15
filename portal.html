@@ -888,6 +888,49 @@ const TOPICS = [
     ],
   },
   {
+    title: "讓 Copilot 學會你的工作方法 - Skill",
+    titleEn: "Teach Copilot Your Way of Working — Skills",
+    titleCn: "让 Copilot 学会你的工作方法 - Skill",
+    kicker: "從入門到上手",
+    kickerEn: "From basics to hands-on",
+    kickerCn: "从入门到应用",
+    websites: [
+      {
+        title: "認識 Skill",
+        titleEn: "Meet Skills",
+        titleCn: "认识 Skill",
+        description: "了解 Skill 是什麼、適合哪些工作，以及與 Agent 和知識來源的分工。",
+        descriptionEn: "Learn what skills are, where they fit, and how they differ from agents and knowledge.",
+        descriptionCn: "了解 Skill 的用途、适用任务，以及它和 Agent、知识来源各自的作用。",
+        icon: "💡",
+        href: "Skill/skill-01-intro.html",
+        passLang: true,
+      },
+      {
+        title: "Skill\n可以用在哪裡？",
+        titleEn: "Where Can You\nUse Skills?",
+        titleCn: "Skill\n能用在哪里？",
+        description: "探索各產品的 Skill 入口、用途與使用條件。",
+        descriptionEn: "Explore skill entry points, uses, and requirements across products.",
+        descriptionCn: "找到各产品的 Skill 入口，了解用途和使用条件。",
+        icon: "🧭",
+        href: "Skill/skill-02-use.html",
+        passLang: true,
+      },
+      {
+        title: "設計 Skill",
+        titleEn: "Design a Skill",
+        titleCn: "设计 Skill",
+        description: "認識建立方式，從一件工作開始設計、審閱與測試。",
+        descriptionEn: "Explore creation methods, then design, review, and test a skill for a real task.",
+        descriptionCn: "了解创建方法，围绕一项实际工作设计、审阅并测试 Skill。",
+        icon: "🛠️",
+        href: "Skill/skill-03-design.html",
+        passLang: true,
+      },
+    ],
+  },
+  {
     title: "開箱即用的 AI 助理 - Pre-built Agent",
     titleEn: "AI Assistants Out of the Box — Pre-built Agent",
     titleCn: "开箱即用的 AI 助手 - Pre-built Agent",
@@ -1220,7 +1263,7 @@ function renderTopics() {
           </div>
         </article>
       ` : product.href ? `
-        <a class="product-card" id="site-${topicIndex}-${productIndex}" href="${product.href}" target="_blank" rel="noopener noreferrer" aria-label="${t().openSite(plain(title))}">
+        <a class="product-card" id="site-${topicIndex}-${productIndex}" href="${product.href}${product.passLang ? `${product.href.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}` : ""}" target="_blank" rel="noopener noreferrer" aria-label="${t().openSite(plain(title))}">
           <div class="card-visual" aria-hidden="true">${product.icon}</div>
           <div class="card-body">
             <h3 class="card-title">${title}</h3>

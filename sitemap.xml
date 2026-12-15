@@ -1,6 +1,15 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://andyhung11.github.io/Copilot-in-1mins/Skill/skill-01-intro.html</loc>
+  </url>
+  <url>
+    <loc>https://andyhung11.github.io/Copilot-in-1mins/Skill/skill-02-use.html</loc>
+  </url>
+  <url>
+    <loc>https://andyhung11.github.io/Copilot-in-1mins/Skill/skill-03-design.html</loc>
+  </url>
+  <url>
     <loc>https://andyhung11.github.io/Copilot-in-1mins/AgentBuilder/knowledge.html</loc>
   </url>
   <url>
