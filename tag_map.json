@@ -1783,6 +1783,26 @@
         "outlook",
         "teams"
       ]
+    },
+    "A073": {
+      "task": [
+        "writing",
+        "analysis"
+      ],
+      "tool": [
+        "outlook",
+        "word",
+        "powerpoint"
+      ]
+    },
+    "P118": {
+      "task": [
+        "analysis",
+        "planning"
+      ],
+      "tool": [
+        "general"
+      ]
     }
   },
   "needs_review": []
